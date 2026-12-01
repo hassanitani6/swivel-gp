@@ -30,7 +30,7 @@ button{font-family:inherit;color:inherit}
 .card small{display:block;color:#93a0bd;line-height:1.3;margin-top:3px;font-size:12px}
 .card span{display:block}
 .av{width:42px;height:42px;border-radius:50%;margin-bottom:6px;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-family:Bungee,Impact,sans-serif;font-size:20px;color:#fff}
-.st{margin-top:5px}.st span{font-size:10px;color:#93a0bd}.bar{height:6px;background:#10131c;border-radius:3px;margin-top:2px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7fd6ff,#ffd23f)}
+.chairs .card{padding:9px 11px}.sts{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:4px}.abil{margin-top:6px;border-top:1px solid #2c3550;padding-top:5px}.abil em{margin-top:0}.st{margin-top:5px}.st span{font-size:10px;color:#93a0bd}.bar{height:6px;background:#10131c;border-radius:3px;margin-top:2px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7fd6ff,#ffd23f)}
 .trk{display:flex;gap:10px;align-items:center}.trk.v{flex-direction:column;text-align:center;cursor:default}.trk canvas{flex:none;background:#10131c;border-radius:8px}
 .btn{font-family:Bungee,Impact,sans-serif;font-size:17px;color:#10131c;background:#ffd23f;border:0;border-radius:12px;padding:12px 22px;cursor:pointer;box-shadow:0 5px 0 #c7931d;margin-top:14px}
 .btn:focus{outline:3px solid #7fd6ff}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c7931d}.btn:disabled{opacity:.5}
@@ -51,6 +51,19 @@ button{font-family:inherit;color:inherit}
 .code{background:#1c2233;border-radius:12px;padding:12px 14px;margin-top:8px}.code span{font-size:12px;color:#93a0bd;display:block}.code b{font-family:Bungee,Impact,sans-serif;font-size:38px;color:#ffd23f;letter-spacing:.12em}.code small{display:block;color:#93a0bd}
 .lob .opt{margin-top:8px}
 /* ---- hud ---- */
+.pop{position:absolute;width:210px;max-width:62%;background:#e8e6e0;border:2px solid #4a5568;border-radius:6px;box-shadow:3px 4px 0 rgba(0,0,0,.35);color:#1b1d24;pointer-events:auto;font-family:Rubik,sans-serif;z-index:5}
+.pt{display:flex;align-items:center;justify-content:space-between;background:#3a5a8f;color:#fff;font-size:11px;font-weight:800;padding:3px 4px 3px 7px;border-radius:4px 4px 0 0}.pt .px{width:22px;height:20px;border:0;border-radius:3px;background:#c9463a;color:#fff;font:800 13px/1 Rubik,sans-serif;cursor:pointer;pointer-events:auto}
+.pb{display:grid;grid-template-columns:30px 1fr;gap:2px 8px;padding:8px;font-size:12px;font-weight:600}.pb i{grid-row:1/3;width:28px;height:28px;border-radius:50%;background:#f2c230;color:#1b1d24;font:800 18px/28px Rubik,sans-serif;text-align:center;font-style:normal}.pb p{margin:0;line-height:1.15}.pb u{text-decoration:none;color:#5b6577;font-size:11px}
+.half .pop{width:170px}.half .pb{font-size:10px}
+.meet{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:250px;max-width:80%;background:#f4f2ec;border:3px solid #3a5a8f;border-radius:12px;padding:10px 12px;text-align:center;color:#1b1d24;pointer-events:auto;z-index:6;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.meet b{display:block;font-family:Bungee,Impact,sans-serif;font-size:18px;color:#3a5a8f}.meet span{font-size:12px;font-weight:600}.meet .mc{font:800 44px/1.1 Rubik,sans-serif;color:#c9463a}.meet .btn{margin-top:2px;padding:7px 18px;font-size:14px;pointer-events:auto}.meet small{display:block;font-size:10px;color:#5b6577;margin-top:6px}
+.half .meet{top:10%;width:200px;padding:6px}.half .meet .mc{font-size:30px}
+.note2{position:absolute;width:76px;height:76px;padding:8px 6px;font:700 11px/1.1 'Rubik',sans-serif;color:#4a3d10;box-shadow:2px 3px 5px rgba(0,0,0,.35);pointer-events:none;transition:transform .4s,opacity .4s;z-index:4}
+.note2.peel{opacity:0;transform:translateY(-60px) rotate(40deg)!important}
+.half .note2{width:58px;height:58px;font-size:9px}
+.flash.drillf{background:radial-gradient(circle,rgba(255,45,85,0) 35%,rgba(255,45,85,.55));opacity:1;animation:alarm .5s infinite alternate}@keyframes alarm{to{opacity:.35}}
+.streaks{position:absolute;inset:0;background:repeating-linear-gradient(100deg,rgba(170,215,255,0) 0 18px,rgba(170,215,255,.28) 18px 20px);animation:rain .35s linear infinite;pointer-events:none}@keyframes rain{to{background-position:-30px 60px}}
+
 #views{position:fixed;inset:0;pointer-events:none}
 .vh{position:absolute;left:0;right:0;overflow:hidden}
 .pos{position:absolute;left:18px;bottom:14px;font-family:Bungee,Impact,sans-serif;font-size:78px;line-height:1;color:#ffd23f;text-shadow:4px 4px 0 #10131c;transform:skewX(-6deg)}.pos sup{font-size:30px}
@@ -102,6 +115,15 @@ button{font-family:inherit;color:inherit}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="RGBELoader.js"></script>
+<script src="CopyShader.js"></script>
+<script src="LuminosityHighPassShader.js"></script>
+<script src="SMAAShader.js"></script>
+<script src="EffectComposer.js"></script>
+<script src="RenderPass.js"></script>
+<script src="MaskPass.js"></script>
+<script src="ShaderPass.js"></script>
+<script src="UnrealBloomPass.js"></script>
+<script src="SMAAPass.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="a.js"></script>
 <script src="g.js"></script>

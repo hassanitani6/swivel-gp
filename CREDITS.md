@@ -39,6 +39,17 @@ CC0 mirror repositories `zuujis-cc0/ambientcg-materials-*` on GitHub (each carri
 | `as_srv_road_c/r.jpg` | Metal033 | server room track plating |
 | `as_moon_ground_c/n/r.jpg` | Ground002 | lunar regolith |
 | `as_moon_road_c/n/r.jpg` | Asphalt001 | lunar track surface |
+| `as_off_wall_c/n/r.jpg` | Fabric003 | office cubicle partition fabric (walls) |
+| `as_off_pwall_c/n/r.jpg` | Concrete006 | office perimeter / pillar concrete |
+| `as_off_ceil_c/n/r.jpg` | Tiles025 | office ceiling tiles |
+| `as_city_barrier_c/n/r.jpg` | Concrete014 | city track barriers |
+| `as_city_fac_c/n/r/o.jpg` | Facade018A | city building facades (`_o` is the ambient-occlusion map) |
+| `as_city_glass_c/n/r.jpg` | Facade006 | city glass-curtain towers |
+| `as_srv_wall_c/n/r.jpg` | Metal009 | server room walls, also Cloud Nine Skyway railings |
+| `as_moon_wall_c/n/r.jpg` | Concrete017 | lunar barriers |
+| `as_sky_road_c/n/r.jpg` | Metal029 | Cloud Nine Skyway deck plating (the normal map is nearly flat on purpose) |
+| `as_rc_cloth_c/n/r.jpg` | Fabric012 | driver clothes and chair upholstery |
+| `as_rc_leather_c/n/r.jpg` | Leather026 | chair leather and shoes |
 
 ## 3D props (GLB)
 
@@ -63,5 +74,10 @@ and several of them were packed into one GLB per theme (positions float, normals
 | --- | --- |
 | `GLTFLoader.js` | three.js r128 `examples/js/loaders/GLTFLoader.js` (https://github.com/mrdoob/three.js, MIT) |
 | `RGBELoader.js` | three.js r128 `examples/js/loaders/RGBELoader.js` (MIT) |
+| `EffectComposer.js`, `RenderPass.js`, `ShaderPass.js`, `MaskPass.js` | three.js r128 `examples/js/postprocessing/` (MIT) |
+| `UnrealBloomPass.js`, `SMAAPass.js` | three.js r128 `examples/js/postprocessing/` (MIT) |
+| `CopyShader.js`, `LuminosityHighPassShader.js`, `SMAAShader.js` | three.js r128 `examples/js/shaders/` (MIT) |
+
+The post-processing scripts are only used on High graphics in single-player views; nothing else loads them.
 
 three.js itself is still loaded from cdnjs, as before.
