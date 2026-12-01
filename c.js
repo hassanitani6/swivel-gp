@@ -230,7 +230,7 @@ function updateCam(v,dt){const k=v.kart,cam=v.cam;if(k.finished)v.orbit+=dt*.5;c
   const tx=k.x-fx*6.8,ty=Math.max(k.y,-3)*.7+3.4,tz=k.z-fz*6.8,a=Math.min(1,dt*12);
   if(dt>=1)cam.position.set(tx,ty,tz);else{cam.position.x+=(tx-cam.position.x)*a;cam.position.y+=(ty-cam.position.y)*a;cam.position.z+=(tz-cam.position.z)*a}
   if(v.shake>0){v.shake-=dt;cam.position.x+=(Math.random()-.5)*v.shake;cam.position.y+=(Math.random()-.5)*v.shake}
-  cam.lookAt(k.x+fx*5,Math.max(k.y,-3)*.6+1.5,k.z+fz*5);const f=k.boost>0||k.star>0?86:70;if(Math.abs(cam.fov-f)>.2){cam.fov+=(f-cam.fov)*Math.min(1,dt*5);cam.updateProjectionMatrix()}}
+  cam.lookAt(k.x+fx*5,Math.max(k.y,-3)*.6+1.5,k.z+fz*5);{const rt=views.length>1||k.finished?0:(k.drifting&&k.grounded?-k.dDir*(.022+.016*Math.min(1,k.dCharge/2.5)):0);v.roll=(v.roll||0)+(rt-(v.roll||0))*Math.min(1,dt*4);if(Math.abs(v.roll)>1e-4)cam.rotateZ(v.roll)}const f=k.boost>0||k.star>0?86:70;if(Math.abs(cam.fov-f)>.2){cam.fov+=(f-cam.fov)*Math.min(1,dt*5);cam.updateProjectionMatrix()}}
 
 function step(dt){
   const N=TR.N;

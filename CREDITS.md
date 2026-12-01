@@ -86,8 +86,11 @@ three.js itself is still loaded from cdnjs, as before.
 
 | File | Source | Licence |
 | --- | --- | --- |
-| `as_drv.glb` | Derived from the MakeHuman 1.x base mesh (`base.obj`), `default.mhskel` skeleton and `default_weights.mhw` skin weights, https://github.com/makehumancommunity/makehuman (assets licence: https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md). Decimated, rigged to a reduced skeleton and given simple shirt, trouser and shoe shells by our own scripts. | CC0 1.0 |
-| `as_drv_skin.jpg` | Skin and face texture painted by our own script on the MakeHuman base UV layout. | CC0 1.0 (derived) |
+| `as_drv.glb` | Derived from the MakeHuman 1.x base mesh (`base.obj`), `default.mhskel` skeleton and `default_weights.mhw` skin weights, https://github.com/makehumancommunity/makehuman (assets licence: https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md). Decimated, rigged to a reduced skeleton and given simple shirt, trouser and shoe shells by our own scripts. Fix pass 5: the shirt hem, cuff, collar and trouser-cuff loops were re-projected and given rolled rim strips, and shirt leg weights were moved to the hips (our own scripts; no new third-party data). | CC0 1.0 |
+| `as_drv_skin.jpg` | Skin and face texture painted by our own script on the MakeHuman base UV layout. Fix pass 5: re-baked at 2048 px with mottling, brows, lash lines, lips, nostrils, ear and neck shading, and warm knuckles and fingertips (procedural, no photographs). | CC0 1.0 (derived) |
 | `h.js` | Our own runtime rig, IK, hair, eyes and accessories (procedural, no external assets). | Project code |
 
 No MakeHuman clothes, hair or AGPL assets are used. No files were removed in this pass.
+
+## Fix pass 5
+No new third-party assets. Office ceiling tiles, light panels, light shafts, dust, drifting clouds and blinking LEDs are generated in code (canvas textures and geometry). Eye catch-light texture is drawn in code. Hair, brows and accessories are procedural.
