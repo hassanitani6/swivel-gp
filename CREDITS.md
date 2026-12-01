@@ -81,3 +81,13 @@ and several of them were packed into one GLB per theme (positions float, normals
 The post-processing scripts are only used on High graphics in single-player views; nothing else loads them.
 
 three.js itself is still loaded from cdnjs, as before.
+
+## Driver model (visual pass 4)
+
+| File | Source | Licence |
+| --- | --- | --- |
+| `as_drv.glb` | Derived from the MakeHuman 1.x base mesh (`base.obj`), `default.mhskel` skeleton and `default_weights.mhw` skin weights, https://github.com/makehumancommunity/makehuman (assets licence: https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md). Decimated, rigged to a reduced skeleton and given simple shirt, trouser and shoe shells by our own scripts. | CC0 1.0 |
+| `as_drv_skin.jpg` | Skin and face texture painted by our own script on the MakeHuman base UV layout. | CC0 1.0 (derived) |
+| `h.js` | Our own runtime rig, IK, hair, eyes and accessories (procedural, no external assets). | Project code |
+
+No MakeHuman clothes, hair or AGPL assets are used. No files were removed in this pass.

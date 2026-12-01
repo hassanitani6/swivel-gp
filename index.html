@@ -15,7 +15,7 @@ button{font-family:inherit;color:inherit}
 #ui{position:fixed;inset:0;overflow-y:auto;padding:22px;background:linear-gradient(90deg,rgba(13,16,28,.97) 0,rgba(13,16,28,.9) 560px,rgba(13,16,28,0) 980px)}
 .scr{max-width:600px;min-height:100%;display:flex;flex-direction:column}
 .hd{display:flex;align-items:center;gap:14px;margin-bottom:6px}
-.hd h2{font-family:Bungee,Impact,sans-serif;font-size:30px;color:#ffd23f;text-shadow:3px 3px 0 #e2452f;transform:skewX(-6deg)}
+.hd h2{font-family:Bungee,Impact,sans-serif;font-size:30px;color:#f3ddb0;letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.55)}
 .bk{background:#2c3550;border:0;border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:13px}
 .sub{color:#aab3c8;font-size:14px;margin-bottom:10px}
 .col{display:flex;flex-direction:column;gap:9px;margin-top:10px}
@@ -36,7 +36,7 @@ button{font-family:inherit;color:inherit}
 .btn:focus{outline:3px solid #7fd6ff}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c7931d}.btn:disabled{opacity:.5}
 .btn.big{font-size:22px;padding:14px 28px;align-self:flex-start}.btn.alt{background:#2c3550;color:#fff;box-shadow:0 5px 0 #171c2b;font-size:14px}
 .title{margin:auto 0;padding:30px 0}
-.logo{font-family:Bungee,Impact,sans-serif;font-size:84px;line-height:.9;color:#ffd23f;text-shadow:5px 5px 0 #e2452f,10px 10px 0 rgba(0,0,0,.35);transform:skewX(-8deg) rotate(-3deg);margin-bottom:14px}.logo.sm{font-size:50px}
+.logo{font-family:Bungee,Impact,sans-serif;font-size:84px;line-height:.9;color:#f3ddb0;letter-spacing:.03em;text-shadow:0 3px 0 #8a4a2a,0 8px 28px rgba(0,0,0,.6);margin-bottom:14px}.logo.sm{font-size:50px}
 .tagline{font-size:18px;color:#c9d1e4;font-weight:600}.foot{margin-top:18px;color:#7fd6ff;font-size:13px;font-weight:600}
 .title .btn{animation:pulse 1.2s infinite alternate;margin-top:26px}@keyframes pulse{to{transform:scale(1.06)}}
 .trophy{font-size:110px;line-height:1}
@@ -66,7 +66,7 @@ button{font-family:inherit;color:inherit}
 
 #views{position:fixed;inset:0;pointer-events:none}
 .vh{position:absolute;left:0;right:0;overflow:hidden}
-.pos{position:absolute;left:18px;bottom:14px;font-family:Bungee,Impact,sans-serif;font-size:78px;line-height:1;color:#ffd23f;text-shadow:4px 4px 0 #10131c;transform:skewX(-6deg)}.pos sup{font-size:30px}
+.pos{position:absolute;left:18px;bottom:14px;font-family:Bungee,Impact,sans-serif;font-size:78px;line-height:1;color:#f3ddb0;text-shadow:0 2px 12px rgba(0,0,0,.65)}.pos sup{font-size:30px}
 .lap{position:absolute;left:18px;top:12px;font-family:Bungee,Impact,sans-serif;font-size:22px;text-shadow:2px 2px 0 #10131c}
 .time{position:absolute;left:18px;top:40px;font-weight:800;font-size:18px;text-shadow:2px 2px 0 #10131c;font-variant-numeric:tabular-nums}
 .blap{position:absolute;left:18px;top:62px;font-weight:600;font-size:12px;text-shadow:1px 1px 0 #10131c;color:#c9d1e4}
@@ -74,7 +74,7 @@ button{font-family:inherit;color:inherit}
 .itemn{position:absolute;left:50%;top:94px;transform:translateX(-50%);font-weight:800;font-size:13px;text-shadow:1px 1px 0 #10131c;white-space:nowrap}
 .dm{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:240px;height:15px;background:rgba(13,16,28,.7);border-radius:8px;border:2px solid #fff;overflow:hidden}.dm i{display:block;height:100%;width:0}
 .spd{position:absolute;right:16px;bottom:14px;font-family:Bungee,Impact,sans-serif;font-size:15px;text-shadow:2px 2px 0 #10131c;text-align:right}.spd b{font-size:40px;display:block;line-height:1}
-.msg{position:absolute;left:0;right:0;top:27%;text-align:center;font-family:Bungee,Impact,sans-serif;font-size:32px;text-shadow:3px 3px 0 #e2452f;opacity:0;transition:opacity .25s}
+.msg{position:absolute;left:0;right:0;top:27%;text-align:center;font-family:Bungee,Impact,sans-serif;font-size:32px;text-shadow:0 2px 14px rgba(0,0,0,.7);opacity:0;transition:opacity .25s}
 .warn{position:absolute;left:0;right:0;top:40%;text-align:center;font-family:Bungee,Impact,sans-serif;font-size:26px;color:#ff2d55;text-shadow:2px 2px 0 #10131c;animation:blink .35s infinite alternate}@keyframes blink{to{opacity:.25}}
 .sl{position:absolute;inset:-20%;opacity:0;transition:opacity .2s;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0) 0 3.4deg,rgba(255,255,255,.5) 3.4deg 4deg);-webkit-mask:radial-gradient(circle,transparent 42%,#000 78%);mask:radial-gradient(circle,transparent 42%,#000 78%);animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(8deg)}}
 .flash{position:absolute;inset:0;opacity:0}
@@ -83,9 +83,17 @@ button{font-family:inherit;color:inherit}
 .flash.starf{opacity:1;box-shadow:inset 0 0 80px 20px #ffd23f;animation:hue 1s linear infinite}@keyframes hue{to{filter:hue-rotate(360deg)}}
 .fxl{position:absolute;inset:0}.mail{position:absolute;top:-80px;animation:fall 1.8s linear forwards}@keyframes fall{to{transform:translateY(120vh) rotate(260deg)}}
 .half .pos{font-size:52px}.half .item{width:60px;height:60px;font-size:28px;top:8px}.half .itemn{top:70px}.half .msg{font-size:24px}.half .dm{bottom:12px;width:190px}.half .spd b{font-size:28px}
+.inc{position:absolute;left:0;right:0;top:56%;text-align:center;font-family:Bungee,Impact,sans-serif;font-size:22px;color:#ffb347;text-shadow:2px 2px 0 #10131c;animation:blink .25s infinite alternate}
+.abr{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:200px;height:16px;background:rgba(13,16,28,.7);border-radius:8px;border:2px solid #9aa3b5;overflow:hidden;display:none}.abr i{display:block;height:100%;width:0;background:#7fd6ff}.abr span{position:absolute;inset:0;text-align:center;font:800 10px/12px Rubik,sans-serif;color:#fff;text-shadow:1px 1px 0 #10131c;letter-spacing:.5px;white-space:nowrap}.abr.on{display:block}.abr.rdy{border-color:#ffd23f}.abr.rdy i{background:#ffd23f}
+.tip{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);max-width:86%;padding:6px 12px;background:rgba(13,16,28,.78);border:2px solid #ffd23f;border-radius:10px;font-weight:800;font-size:14px;text-align:center;text-shadow:1px 1px 0 #10131c;display:none}.tip.on{display:block}
+.call{position:absolute;left:18px;bottom:98px;font-family:Bungee,Impact,sans-serif;font-size:22px;color:#57ff7a;text-shadow:2px 2px 0 #10131c;opacity:0;transition:opacity .25s;white-space:nowrap}.call.dn{color:#ff6a5e}
+.inkfx{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(14,12,22,.5) 0,rgba(14,12,22,.9) 38%,rgba(14,12,22,.95) 100%);opacity:0;transition:opacity .15s;pointer-events:none}
+.clockfx{position:absolute;inset:0;background:radial-gradient(circle,rgba(80,120,180,0) 30%,rgba(60,90,150,.55));backdrop-filter:saturate(.35);pointer-events:none}.clockfx b{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-family:Bungee,Impact,sans-serif;font-size:30px;color:#cfe4ff;text-shadow:2px 2px 0 #10131c;white-space:nowrap;animation:tick 1s steps(2) infinite}@keyframes tick{50%{transform:translateX(-50%) rotate(4deg)}}
+.muzfx{position:absolute;inset:0;background:radial-gradient(circle,rgba(150,90,200,0) 40%,rgba(150,90,200,.4));pointer-events:none;overflow:hidden}.muzfx span{position:absolute;bottom:-30px;font-size:30px;animation:note 2s linear forwards}@keyframes note{to{transform:translateY(-70vh) rotate(20deg);opacity:0}}
+.half .abr{bottom:30px;width:150px}.half .tip{bottom:44px;font-size:11px}.half .inc{font-size:16px}.half .call{bottom:60px;font-size:16px}.half .clockfx b{font-size:20px}
 #ghud{position:fixed;inset:0;pointer-events:none}
 #map{position:absolute;right:12px;top:12px;width:140px;height:140px;background:rgba(13,16,28,.55);border-radius:12px}
-#count{position:absolute;left:0;right:0;top:30%;text-align:center;font-family:Bungee,Impact,sans-serif;font-size:140px;color:#ffd23f;text-shadow:6px 6px 0 #e2452f}
+#count{position:absolute;left:0;right:0;top:30%;text-align:center;font-family:Bungee,Impact,sans-serif;font-size:140px;color:#f3ddb0;text-shadow:0 4px 24px rgba(0,0,0,.6)}
 #pausb{position:absolute;right:160px;top:12px;pointer-events:auto;background:rgba(13,16,28,.6);border:0;border-radius:8px;padding:6px 11px;font-size:16px;font-weight:800;cursor:pointer}
 #split{position:fixed;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:#10131c}
 .ov{position:fixed;inset:0;background:rgba(13,16,28,.8);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
@@ -127,8 +135,10 @@ button{font-family:inherit;color:inherit}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="a.js"></script>
 <script src="g.js"></script>
+<script src="h.js"></script>
 <script src="b.js"></script>
 <script src="c.js"></script>
+<script src="f.js"></script>
 <script src="e.js"></script>
 <script src="d.js"></script>
 </body>

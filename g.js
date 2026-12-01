@@ -13,7 +13,7 @@ const GFX={
   TIMEOUT:12000,
   lib(n){const L=this.curLib;return L&&L[n]||null},
   hi(){return SAVE.opt.gfx?1:0},
-  ready(theme){return !!this.th[theme+this.hi()]},
+  ready(theme){return !!this.th[theme+this.hi()]&&(typeof HUM==='undefined'||HUM.st!==0)},
   /* load a texture; resolves null on failure */
   tex(file,srgb){const key=file+(srgb?'s':'l');if(this._tc[key])return this._tc[key];
     return this._tc[key]=new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;clearTimeout(to);res(v)}},to=setTimeout(()=>fin(null),this.TIMEOUT);
@@ -39,9 +39,9 @@ const GFX={
           lib[nm]={p:f(pa,1),n:f(na,na.array instanceof Int8Array?127:na.array instanceof Int16Array?32767:1),c:f(ca,ca.array instanceof Uint8Array?255:ca.array instanceof Uint16Array?65535:1),i:ia,bb:u.bb||null,cls:u.c||'m'}});
           fin(Object.keys(lib).length?lib:null)}catch(e){fin(null)}},undefined,()=>fin(null))}catch(e){fin(null)}})},
   /* everything a theme needs; always resolves */
-  load(theme){const hi=this.hi(),key=theme+hi;if(this._p[key])return this._p[key];
+  load(theme){const hi=this.hi(),key=theme+hi;if(this._p[key]&&(typeof HUM==='undefined'||HUM.st!==0))return this._p[key];
     const S=this.TSETS[theme],xk=Object.keys(S.x||{});
-    return this._p[key]=Promise.all([hi?this.env(theme):null,this.texSet(S.ground),this.texSet(S.road),this.pack(this.PACK[theme])].concat(xk.map(k=>this.texSet(S.x[k],k==='fac')))).then(a=>{const x={};xk.forEach((k,i)=>x[k]=a[4+i]);return this.th[key]={env:a[0],ground:a[1],road:a[2],lib:a[3],x}}).catch(()=>{return this.th[key]={env:null,ground:null,road:null,lib:null,x:{}}})},
+    return this._p[key]=Promise.all([hi?this.env(theme):null,this.texSet(S.ground),this.texSet(S.road),this.pack(this.PACK[theme])].concat([typeof HUM!=='undefined'?HUM.load():null]).concat(xk.map(k=>this.texSet(S.x[k],k==='fac')))).then(a=>{const x={};xk.forEach((k,i)=>x[k]=a[5+i]);return this.th[key]={env:a[0],ground:a[1],road:a[2],lib:a[3],x}}).catch(()=>{return this.th[key]={env:null,ground:null,road:null,lib:null,x:{}}})},
   get(theme){return this.th[theme+this.hi()]||{env:null,ground:null,road:null,lib:null,x:{}}},
   /* a single prop as a standalone mesh (obstacles / moving hazards); null when the library is missing */
   mat(cls){const k=cls+this.hi();return this._mm[k]||(this._mm[k]=Object.assign(cls==='s'?VM(.32,.3):VM(.78,0),{userData:{keep:1}}))},
@@ -52,5 +52,5 @@ const GFX={
   /* start fetching the rest in the background once the menus are up */
   boot(){
     this.env('menu').then(e=>{if(e&&typeof pscene!=='undefined'){pscene.environment=e;applyEnv(pscene,true,.9)}});
-    this.racer();const q=['office','city','server','moon','sky'];let i=0;const next=()=>{if(i>=q.length)return;const t=q[i++];this.load(t).then(()=>setTimeout(next,400))};setTimeout(next,2500)}
+    this.racer();if(typeof HUM!=='undefined')HUM.load();const q=['office','city','server','moon','sky'];let i=0;const next=()=>{if(i>=q.length)return;const t=q[i++];this.load(t).then(()=>setTimeout(next,400))};setTimeout(next,2500)}
 };
