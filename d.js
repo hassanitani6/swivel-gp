@@ -15,14 +15,14 @@ const unlocked=()=>Object.keys(SAVE.cups).length>0;
 
 /* ---------- menu backdrop ---------- */
 const pscene=new THREE.Scene();pscene.background=lin(0x171c30);pscene.fog=new THREE.Fog(lin(0x171c30),14,40);
-pscene.add(new THREE.HemisphereLight(lin(0xffffff),lin(0x444466),1.0));
+pscene.add(new THREE.HemisphereLight(lin(0xffffff),lin(0x555577),.8));
 const pl=new THREE.DirectionalLight(0xffffff,1.1);pl.position.set(4,9,6);pl.castShadow=true;pl.shadow.mapSize.set(1024,1024);const pc_=pl.shadow.camera;pc_.left=pc_.bottom=-5;pc_.right=pc_.top=5;pscene.add(pl);
 const pcam=new THREE.PerspectiveCamera(36,1,.1,100);
-const ped=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.3,.3,40),M(0xc9981c));ped.position.y=-.15;ped.receiveShadow=true;pscene.add(ped);
-const pfl=new THREE.Mesh(new THREE.CircleGeometry(40,40),M(0x1f2640));pfl.rotation.x=-Math.PI/2;pfl.position.y=-.3;pfl.receiveShadow=true;pscene.add(pfl);
+const ped=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.3,.3,48),new THREE.MeshStandardMaterial({color:lin(0xc9981c),roughness:.32,metalness:.65}));ped.position.y=-.15;ped.receiveShadow=true;pscene.add(ped);
+const pfl=new THREE.Mesh(new THREE.CircleGeometry(40,40),new THREE.MeshStandardMaterial({color:lin(0x2e3a66),roughness:.6,metalness:.1}));pfl.rotation.x=-Math.PI/2;pfl.position.y=-.3;pfl.receiveShadow=true;pscene.add(pfl);
 for(let i=0;i<10;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(4+i*2.6,.05,6,60),MB([0xffd23f,0xe2452f,0x7fd6ff][i%3],{transparent:true,opacity:.35}));r.rotation.x=Math.PI/2;r.position.y=-.28;pscene.add(r)}
 let pmodel=null,pkey='',pT=0;
-function setPreview(d,c){const k=d+'_'+c;if(k===pkey)return;pkey=k;if(pmodel)pscene.remove(pmodel);pmodel=makeRacer(DRIVERS[d],CHAIRS[c]);pscene.add(pmodel)}
+function setPreview(d,c){const k=d+'_'+c;if(k===pkey)return;pkey=k;if(pmodel){pscene.remove(pmodel);pmodel.traverse(o=>{if(o.geometry)o.geometry.dispose()})}pmodel=makeRacer(DRIVERS[d],CHAIRS[c]);applyEnv(pmodel,!!pscene.environment,.9);pscene.add(pmodel)}
 function layoutPreview(){const wide=innerWidth>940;pcam.aspect=innerWidth/innerHeight;pcam.position.set(wide?-3.6:0,2.5,wide?9.5:10.5);pcam.lookAt(wide?-3.6:0,wide?1.05:2.4,0);pcam.updateProjectionMatrix()}
 
 /* ---------- screens ---------- */
@@ -98,10 +98,14 @@ function hudUpdate(dt){const names=Object.keys(ITEMS);
   if(RC.online&&resultsOpen()){resT-=dt;if(resT<=0){resT=.5;fillResults()}}}
 
 /* ---------- race flow ---------- */
-function disposeScene(){if(!scene)return;scene.traverse(o=>{if(o.geometry&&!Object.values(_gc).includes(o.geometry))o.geometry.dispose();if(o.material&&!Object.values(_mc).includes(o.material)){if(o.material.map&&o.material.map!==partTex)o.material.map.dispose();o.material.dispose()}});scene=null}
+function disposeScene(){if(!scene)return;const gcs=new Set(Object.values(_gc)),mcs=new Set(Object.values(_mc));scene.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep&&!gcs.has(o.geometry))o.geometry.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material]){if(mcs.has(m)||m.userData.keep)continue;if(m.map&&m.map!==partTex&&!m.map.keep)m.map.dispose();m.dispose()}}});scene=null;GFX.curLib=null}
 function launch(){if(cfg.mode==='gp'){const others=DRIVERS.map((d,i)=>i).filter(i=>i!==cfg.d[0]);GP={i:0,cls:cfg.cls,roster:others.slice(0,5).map((d,i)=>({d,c:(i+cfg.c[0]+1)%4,h:-1,pts:0})).concat([{d:cfg.d[0],c:cfg.c[0],h:0,pts:0}])};startRace({mode:'gp',track:0,cls:cfg.cls})}
   else startRace({mode:cfg.mode,track:cfg.track,cls:cfg.cls})}
-function startRace(rc){
+/* assets for the track's theme (HDR, PBR textures, GLB props) are fetched first; every failure just falls back to the procedural look */
+function startRace(rc){const th=TRACKS[rc.track].theme;if(GFX.ready(th)){startRace0(rc);return}
+  if(GFX.pending)return;GFX.pending=rc;$('loading').classList.remove('hide');
+  GFX.load(th).then(()=>{GFX.pending=null;$('loading').classList.add('hide');startRace0(rc)})}
+function startRace0(rc){
   initAudio();RC=rc;rc.laps=rc.laps||SAVE.opt.laps;disposeScene();karts=[];projs=[];puddles=[];parts=[];views=[];
   buildWorld(TRACKS[rc.track],SAVE.opt.gfx);spMul=CLASSES[rc.cls].sp;aiBase=CLASSES[rc.cls].ai;
   const mk=(d,c,ctl,name)=>{const s=karts.length,k=newKart(s,DRIVERS[d],CHAIRS[c],ctl,s,name);karts.push(k);return k};
@@ -111,6 +115,8 @@ function startRace(rc){
   else{const hum=rc.mode==='2p'?2:1,used=cfg.d.slice(0,hum),others=DRIVERS.map((d,i)=>i).filter(i=>!used.includes(i));for(let i=0;i<NR-hum;i++)mk(others[i%others.length],(i+cfg.c[0]+1)%4,'ai');for(let p=0;p<hum;p++){const k=mk(cfg.d[p],cfg.c[p],'local',hum>1?'P'+(p+1)+' '+DRIVERS[cfg.d[p]].name:null);addView(k)}}
   raceT=0;cd=3.6;doneT=0;startGas=[-1,-1];paused=false;state='count';
   ['ui','results','pause'].forEach(i=>$(i).classList.add('hide'));$('ghud').classList.remove('hide');$('touch').classList.toggle('hide',!(touchMode&&views.length===1));$('count').textContent='3';
+  for(const k of karts){const m=k.sh.material;m.map=GFX.blob();m.opacity=SAVE.opt.gfx?.42:.6;m.needsUpdate=true;k.sh.visible=true}
+  applyEnv(scene,TR.envOn,TR.envI);
   layoutViews();for(const v of views)updateCam(v,1);for(const k of karts)kartVisual(k,.016);onResize();playMusic(TRACKS[rc.track].song);
 }
 function toMenu(scr){state='menu';paused=false;['ghud','touch','results','pause'].forEach(i=>$(i).classList.add('hide'));$('views').innerHTML='';$('split').classList.add('hide');if(AC){rollG.gain.value=0;sqG.gain.value=0}disposeScene();pkey='';playMusic('menu');
@@ -151,8 +157,8 @@ addEventListener('resize',onResize);
 function renderRace(){const W=innerWidth,H=innerHeight,two=views.length>1;renderer.setScissorTest(two);for(const v of views){const r=v.rect,k=v.kart;renderer.setViewport(r.x*W,r.y*H,r.w*W,r.h*H);if(two)renderer.setScissor(r.x*W,r.y*H,r.w*W,r.h*H);sun.target.position.set(k.x,0,k.z);sun.position.set(k.x+30,60,k.z+22);sun.target.updateMatrixWorld();renderer.render(scene,v.cam)}}
 let last=performance.now(),fpsN=0,fpsT=0;
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000,dt=Math.min(.05,Math.max(.001,raw));last=t;menuPad();
-  if(state==='race'&&SAVE.opt.gfx&&raw<1){fpsN++;fpsT+=raw;if(fpsT>2.5){if(fpsN/fpsT<24){SAVE.opt.gfx=0;applyGfx();sun.castShadow=false;for(const k of karts)k.sh.visible=true;onResize();for(const v of views)viewSay(v,'Graphics set to Low for speed')}fpsN=fpsT=0}}
+  if(state==='race'&&SAVE.opt.gfx&&raw<1){fpsN++;fpsT+=raw;if(fpsT>2.5){if(fpsN/fpsT<24){SAVE.opt.gfx=0;applyGfx();sun.castShadow=false;scene.environment=null;TR.envOn=false;applyEnv(scene,false,1);for(const k of karts)k.sh.visible=true;onResize();for(const v of views)viewSay(v,'Graphics set to Low for speed')}fpsN=fpsT=0}}
   if(state==='menu'){pT+=dt;if(pmodel){pmodel.rotation.y=pT*.7;poseRacer(pmodel,dt,pT*6,.7,Math.floor(pT/4)%3===2?1:0,1)}renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.render(pscene,pcam)}
   else{if(!paused||RC.online)step(dt);if(scene&&state!=='menu')renderRace()}}
-show('title');onResize();requestAnimationFrame(frame);
+show('title');onResize();requestAnimationFrame(frame);GFX.boot();
 window.__gp={get state(){return state},get karts(){return karts},get views(){return views},K,cfg,NET,get TR(){return TR},get RC(){return RC},startRace,show,startFlow};
