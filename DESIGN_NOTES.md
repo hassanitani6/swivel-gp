@@ -19,3 +19,16 @@ Shredder, Toner Cloud, Whiteboard Wall, Overtime Clock, Coffee Run, Stapler Turr
 
 ## Not done / limits
 AI-vs-AI results cannot predict human balance (humans drift better, dodge better, and use items less evenly). Shredder is applied on the shredder's own client, so in online games a shot it destroys can still reach a racer simulated on another client.
+
+
+## M2 mechanics (0.10.0-m2)
+Everything below is a pure function of race time, lap and track position, so every client agrees without messages.
+- Lap phases: lap 1 is phase 1, the final lap is phase 3, the laps between are phase 2. Zone and hazard `lap:[lo,hi]` windows are phase numbers, so a 2-lap and a 4-lap race both get a "lap 3" surprise on their last lap.
+- Zones: conv (carries along the road), side (carries across it), slow (top speed multiplier), ice (grip multiplier), boost. Optional `on:[period,duty,phase]` makes a zone pulse. They only affect grounded karts that are not on a shortcut.
+- Hazards: swing and spin (arm tip test), bar (closes on a duty cycle), impact (warning ring 1.4 s, strike 0.4 s). The victim decides the hit, like items. Filtered by height so a hazard on the deck does not hit a kart under it.
+- Elevation: each track may carry a height profile (monotone cubic, no overshoot). Karts store absolute y and the road height under them (k.gH); anything that cared about "height above ground" (tricks, air, shadows, projectiles, puddles, camera) uses y minus gH. A road that falls faster than 7 m/s launches a grounded kart (the drop).
+- Crossovers need 5.2 m of vertical separation (validator) and are resolved by the nearest-segment window, not by special cases.
+- Wedge assist: kart has gas, is at the wall, on the ground, slower than 2 m/s: after 1 s (AI) or 1.3 s (player) it eases the heading off the wall until the error is under .25 rad or speed passes 9. AI uses a strong turn, players a weak one.
+- AI: brakes for tight corners and closing bars, picks lanes around swing/spin arms and strikes, skill-gated.
+- Saves: best times are keyed by track id (name based), Cup 2 trophies use the new `cups2` key; old keys are untouched.
+- Limits: hazard phase online equals the clients' GO skew; AI-vs-AI statistics cannot judge fun.
