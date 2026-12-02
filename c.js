@@ -142,7 +142,7 @@ function kartVisual(k,dt){
   if(k.gone)return;
   itemVisuals(k,dt,fx,fz,lx,lz);
   if(k.drifting&&k.grounded){const c=[0xcfd3da,0x4db8ff,0xff9d2e,0xff4dd8][lvl(k.dCharge)];for(let s=-1;s<=1;s+=2)if(Math.random()<.7)spark(k.x-fx*.9+lx*s*.5,.15,k.z-fz*.9+lz*s*.5,-k.vx*.1+(Math.random()-.5)*4,2+Math.random()*3,-k.vz*.1+(Math.random()-.5)*4,c,.4,lvl(k.dCharge)?.5:.35)}
-  if(boosting&&Math.random()<.9)spark(k.x-fx*1.1,.7+Math.random()*.5,k.z-fz*1.1,-fx*7+(Math.random()-.5)*2,Math.random()*2,-fz*7+(Math.random()-.5)*2,Math.random()<.5?0xffd23f:0xff6a2e,.35,.7);
+  if(boosting&&Math.random()<.9)spark(k.x-fx*1.1,.7+Math.random()*.5,k.z-fz*1.1,-fx*7+(Math.random()-.5)*2,Math.random()*2,-fz*7+(Math.random()-.5)*2,trailCol(k),.35,.7);
   if(k.auto>0){for(let i=0;i<2;i++)paper(k.x-fx*1.6+(Math.random()-.5)*1.2,.9+Math.random()*.8,k.z-fz*1.6+(Math.random()-.5)*1.2,-fx*(5+Math.random()*5)+(Math.random()-.5)*4,2+Math.random()*3,-fz*(5+Math.random()*5)+(Math.random()-.5)*4)}
   if(false)for(let i=0;i<2;i++)spark(k.x-fx*1.3,.9,k.z-fz*1.3,-fx*10+(Math.random()-.5)*5,Math.random()*3,-fz*10+(Math.random()-.5)*5,0xffffff,.6,1);
   if(k.star>0&&Math.random()<.5)spark(k.x+(Math.random()-.5)*2,Math.random()*2.5,k.z+(Math.random()-.5)*2,0,2,0,[0xffd23f,0xff4dd8,0x4db8ff,0x57ff7a][Math.floor(Math.random()*4)],.5,.45);
@@ -279,7 +279,7 @@ function standings(){return karts.slice().sort((a,b)=>(a.gone?1:0)-(b.gone?1:0)|
 function updateCam(v,dt){const k=v.kart,cam=v.cam;if(k.finished)v.orbit+=dt*.5;const sl=k.dBl>0&&Math.hypot(k.vx,k.vz)>8?angd(Math.atan2(k.vx,k.vz),k.h)*.6*k.dBl:0,want=k.h+sl+v.orbit;v.camH+=angd(want,v.camH)*Math.min(1,dt*5.5);const fx=Math.sin(v.camH),fz=Math.cos(v.camH);
   const tx=k.x-fx*6.8,gh=k.gH||0,ty=gh+Math.max(k.y-gh,-3)*.7+3.4,tz=k.z-fz*6.8,a=Math.min(1,dt*12);
   if(dt>=1)cam.position.set(tx,ty,tz);else{cam.position.x+=(tx-cam.position.x)*a;cam.position.y+=(ty-cam.position.y)*a;cam.position.z+=(tz-cam.position.z)*a}
-  if(v.shake>0){v.shake-=dt;cam.position.x+=(Math.random()-.5)*v.shake;cam.position.y+=(Math.random()-.5)*v.shake}
+  if(v.shake>0){v.shake-=dt;const sk=typeof A11Y!=="undefined"?A11Y.shake():1;cam.position.x+=(Math.random()-.5)*v.shake*sk;cam.position.y+=(Math.random()-.5)*v.shake*sk}
   cam.lookAt(k.x+fx*5,gh+Math.max(k.y-gh,-3)*.6+1.5,k.z+fz*5);{const rt=views.length>1||k.finished?0:(k.drifting&&k.grounded?-k.dDir*(.022+.016*Math.min(1,k.dCharge/2.5)):0);v.roll=(v.roll||0)+(rt-(v.roll||0))*Math.min(1,dt*4);if(Math.abs(v.roll)>1e-4)cam.rotateZ(v.roll)}const f=k.boost>0||k.star>0?86:70;if(Math.abs(cam.fov-f)>.2){cam.fov+=(f-cam.fov)*Math.min(1,dt*5);cam.updateProjectionMatrix()}}
 
 function step(dt){
@@ -306,8 +306,8 @@ function step(dt){
     for(const b of boxes){if(b.t>0){b.t-=dt;if(b.t<=0)b.m.visible=true;continue}b.m.rotation.y+=dt*2;b.m.rotation.x+=dt;b.m.position.y=1.15+(b.h||0)+Math.sin(raceT*3+b.x)*.12;for(const k of karts){if(!k.gone&&k.y-(b.h||0)<2.2&&k.y-(b.h||0)>-1.6&&Math.abs(k.x-b.x)<1.5&&Math.abs(k.z-b.z)<1.5){b.t=4;b.m.visible=false;if(k.ctl!=='remote'&&(!k.item||k.st.ab==='dual'&&!k.item2)&&k.roul<=0){k.roul=k.view?1.1:.8;ks(k,'pick')}burst(b.x,1.1,b.z,10,[0xffd23f,0xff7a59,0xb05cff],9);break}}}
     for(const o of obst){if(o.fly>0){o.fly-=dt;o.vy-=20*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;if(o.y<(o.h||0)){o.y=o.h||0;o.vy*=-.3;o.vx*=.6;o.vz*=.6}o.m.position.set(o.x,o.y,o.z);o.m.rotation.x+=dt*5;o.m.rotation.z+=dt*3;if(o.fly<=0){o.x=o.hx;o.z=o.hz;o.y=o.h||0;o.m.position.set(o.x,o.y,o.z);o.m.rotation.set(0,0,0)}continue}
       for(const k of karts){if(k.gone)continue;const dx=k.x-o.x,dz=k.z-o.z,oy=k.y-(o.h||0);if(oy<1.2&&oy>-1.5&&dx*dx+dz*dz<2.4){o.fly=3.5;o.vx=k.vx*.9+(Math.random()-.5)*4;o.vz=k.vz*.9+(Math.random()-.5)*4;o.vy=8;if(k.ctl!=='remote'&&k.shield<=0&&k.boost<=0&&k.star<=0){const f=k.st.cushion?.9:k.st.heavy?.85:.5;k.vx*=f;k.vz*=f}ks(k,'bump');if(k.view)k.view.shake=.3;break}}}
-    for(const m of movers){const lat=Math.sin(raceT*m.sp+m.ph)*(TR.hw-1.9),p=TR.P[m.i],q=TR.Nn[m.i];const ox=m.x;m.x=p.x+q.x*lat;m.z=p.z+q.z*lat;m.m.position.set(m.x,m.h||0,m.z);if(TR.def.theme==='office'||TR.def.theme==='server')m.m.rotation.y+=dt*3;else m.m.rotation.y=Math.atan2(q.x,q.z)+(Math.cos(raceT*m.sp+m.ph)<0?Math.PI:0);for(const k of karts){const dx=k.x-m.x,dz=k.z-m.z,my=k.y-(m.h||0);if(!k.gone&&my<.9&&my>-1.5&&dx*dx+dz*dz<3.2)hitKart(k,'Run over!')}}
-    for(const g of gates){const on=Math.sin(raceT*1.5+g.ph)>-.1;g.m.children[0].visible=g.m.children[1].visible=on;if(!on)continue;for(const k of karts){if(k.gone||k.onShort||k.y-(g.h||0)>1.6)continue;let di=k.mi-g.i;if(Math.abs(di)>1)continue;const d=(k.x-g.x)*TR.T[g.i].x+(k.z-g.z)*TR.T[g.i].z;if(Math.abs(d)<.9&&latOf(k)*g.s>.2)hitKart(k,'Zapped by the firewall!')}}
+    for(const m of movers){const lat=Math.sin(hzT()*m.sp+m.ph)*(TR.hw-1.9),p=TR.P[m.i],q=TR.Nn[m.i];const ox=m.x;m.x=p.x+q.x*lat;m.z=p.z+q.z*lat;m.m.position.set(m.x,m.h||0,m.z);if(TR.def.theme==='office'||TR.def.theme==='server')m.m.rotation.y+=dt*3;else m.m.rotation.y=Math.atan2(q.x,q.z)+(Math.cos(raceT*m.sp+m.ph)<0?Math.PI:0);for(const k of karts){const dx=k.x-m.x,dz=k.z-m.z,my=k.y-(m.h||0);if(!k.gone&&my<.9&&my>-1.5&&dx*dx+dz*dz<3.2)hitKart(k,'Run over!')}}
+    for(const g of gates){const on=Math.sin(hzT()*1.5+g.ph)>-.1;g.m.children[0].visible=g.m.children[1].visible=on;if(!on)continue;for(const k of karts){if(k.gone||k.onShort||k.y-(g.h||0)>1.6)continue;let di=k.mi-g.i;if(Math.abs(di)>1)continue;const d=(k.x-g.x)*TR.T[g.i].x+(k.z-g.z)*TR.T[g.i].z;if(Math.abs(d)<.9&&latOf(k)*g.s>.2)hitKart(k,'Zapped by the firewall!')}}
     hazTick();/* ext.js: timed hazards, pure function of raceT */
     for(let i=projs.length-1;i>=0;i--){const p=projs[i];p.life-=dt;p.fi+=(p.type==='plane'?52:p.type==='audit'?72:p.type==='cannon'?78:60)*spMul*dt/TR.sp;const ii=Math.floor(p.fi)%N,c=TR.P[ii],q=TR.Nn[ii];
       if(p.tg&&!p.tg.onShort){const tl=latOf(p.tg);p.lat+=clamp(tl-p.lat,-9*dt,9*dt)}
@@ -354,13 +354,13 @@ function startOnline(r){const roster=r.roster.filter(x=>typeof x==='string').sli
   startRace({mode:'online',online:true,id:r.id,track:clamp(r.t|0,0,TRACKS.length-1),cls:clamp(r.cls|0,0,2),laps:clamp(r.laps|0,1,5),roster,bots:clamp(r.bots|0,0,6-roster.length)})}
 function netPeer(peer){for(const p of NET.list)if(p.peer===peer)return p;return null}
 const r2=v=>Math.round(v*100)/100;
-function pack(k){return[r2(k.x),r2(k.z),r2(clamp(k.y,0,40)),r2(k.h),r2(k.vx),r2(k.vz),(k.drifting?1:0)|(k.dDir>0?2:0)|(k.boost>0?4:0)|(k.spin>0?8:0)|(k.shield>0?16:0)|(k.slow>0?32:0)|(k.finished?64:0)|(lvl(k.dCharge)<<7)|(k.star>0?512:0)|(k.auto>0?1024:0)|((k.trick?TK.indexOf(k.trick):0)<<11),k.lap,r2(k.idx),r2(k.time),RC.id]}
-function unpack(k,a){if(!Array.isArray(a)||a.length<11||k.lastA===a||a[10]!==RC.id)return;k.seenRace=true;for(let i=0;i<10;i++)if(!Number.isFinite(a[i]))return;k.lastA=a;
+function pack(k){return[r2(k.x),r2(k.z),r2(clamp(k.y,0,40)),r2(k.h),r2(k.vx),r2(k.vz),(k.drifting?1:0)|(k.dDir>0?2:0)|(k.boost>0?4:0)|(k.spin>0?8:0)|(k.shield>0?16:0)|(k.slow>0?32:0)|(k.finished?64:0)|(lvl(k.dCharge)<<7)|(k.star>0?512:0)|(k.auto>0?1024:0)|((k.trick?TK.indexOf(k.trick):0)<<11),k.lap,r2(k.idx),r2(k.time),RC.id,r2(raceT)]}
+function unpack(k,a){if(!Array.isArray(a)||a.length<11||k.lastA===a||a[10]!==RC.id)return;k.seenRace=true;for(let i=0;i<10;i++)if(!Number.isFinite(a[i]))return;k.lastA=a;if(a.length>11&&Number.isFinite(a[11])&&k.peer&&NET.list[0]&&k.peer===NET.list[0].peer&&NET.list[0].peer!==NET.me){HZ.tgt=clamp(a[11],0,3600)-raceT;if(HZ.n++===0||Math.abs(HZ.tgt-HZ.off)>1.5)HZ.off=HZ.tgt}
   k.net={x:a[0],z:a[1],y:clamp(a[2],0,40),h:a[3],vx:clamp(a[4],-80,80),vz:clamp(a[5],-80,80),t:performance.now()};const f=a[6]|0;
   k.drifting=!!(f&1);k.dDir=f&2?1:-1;k.boost=f&4?.25:0;if(f&8){if(k.spin<=0)k.spinDur=k.spin=1.1}k.shield=f&16?.4:0;k.slow=f&32?.4:0;k.dCharge=[0,.6,1.5,2.6][(f>>7)&3];k.star=f&512?.4:0;k.auto=f&1024?.4:0;{const tk=TK[(f>>11)&7]||null;if(tk!==k.trick){if(!tk&&k.trick&&!k.grounded)k.trickN=(k.trickN|0)+1;k.trick=tk;k.trickT=0}}
   k.lap=clamp(a[7]|0,0,99);k.idx=clamp(a[8],0,TR.N-1);k.mi=Math.floor(k.idx);k.prog=k.lap*TR.N+k.idx;if(f&64&&!k.finished){finReset();k.finished=true;k.time=Math.round(clamp(a[9],1,3600)*100)/100;k.fOrd=++FIN.n}}
 function netEv(k,kind,d){if(!RC||!RC.online)return;NET.ev.push({n:++NET.evn,r:RC.id,o:k.slot,k:kind,d});if(NET.ev.length>8)NET.ev.shift()}
-function netApply(){if(!NET.nr)return;let owner=null;for(const peer of RC.roster)if(netPeer(peer)){owner=peer;break}const mine=owner===NET.me||!owner;
+function netApply(){if(!NET.nr)return;if(HZ.tgt!=null&&state==='race'&&!netIsHost())HZ.off+=(HZ.tgt-HZ.off)*.05;let owner=null;for(const peer of RC.roster)if(netPeer(peer)){owner=peer;break}const mine=owner===NET.me||!owner;
   const op=owner&&netPeer(owner),ob=op&&Array.isArray(op.presence.bots)?op.presence.bots:null;let bi=0;
   for(const k of karts){if(k.bot){const j=bi++;if(mine)k.ctl='ai';else{k.ctl='remote';if(ob)unpack(k,ob[j])}}
     else if(!k.view){const p=netPeer(k.peer);if(!p||(k.seenRace&&p.presence.st!=='race'&&!k.finished)){if(!k.gone&&!k.finished){k.gone=true;k.mesh.visible=false}}else unpack(k,p.presence.k)}}

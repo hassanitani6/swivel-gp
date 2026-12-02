@@ -379,7 +379,7 @@ function buildWorld(def,gfx){
   mapTf=(x,z)=>[ox+(maxX-x)*s,oz+(maxZ-z)*s];
   const path=(L,closed,w,c)=>{g.beginPath();L.forEach((p,i)=>{const q=mapTf(p.x,p.z);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});if(closed)g.closePath();g.lineWidth=w;g.strokeStyle=c;g.lineJoin='round';g.stroke()};
   if(S)path(S.P,false,5,'#c9a94a');
-  if(!TR.hasElev){path(P,true,10,'#ffffff');path(P,true,6,'#3a4460')}else{g.lineCap='round';for(const pass of[0,1]){let i=0;while(i<N){const up=TR.H[i]>=.7;if((up?1:0)!==pass){i++;continue}let j=i;while(j<N&&(TR.H[j]>=.7)===up)j++;const L=[];for(let q=Math.max(0,i-1);q<=Math.min(N-1,j);q++)L.push(P[q]);if(i===0&&!pass){L.unshift(P[N-1])}if(L.length>1){path(L,false,pass?12:10,pass?'#ffd23f':'#ffffff');path(L,false,pass?7:6,pass?'#7a86c8':'#3a4460')}i=j}}}
+  if(!TR.hasElev){path(P,true,10,'#ffffff');path(P,true,6,'#3a4460')}else{g.lineCap='round';for(const pass of[0,1]){let i=0;while(i<N){const up=TR.H[i]>=.7;if((up?1:0)!==pass){i++;continue}let j=i;while(j<N&&(TR.H[j]>=.7)===up)j++;const L=[];for(let q=Math.max(0,i-1);q<=Math.min(N-1,j);q++)L.push(P[q]);if(i===0&&!pass){L.unshift(P[N-1])}if(L.length>1){path(L,false,pass?12:10,pass?'#52d6ff':'#ffffff');path(L,false,pass?7:6,pass?'#1f5f9a':'#3a4460')}i=j}}}
   if(TR.gaps.length){g.lineCap='butt';for(const gp of TR.gaps){const L=subL(P,gp.a,gp.b);path(L,false,12,'#10131c')}}
   const q=mapTf(P[0].x,P[0].z);g.fillStyle='#ffd23f';g.fillRect(q[0]-3,q[1]-8,6,16);mapBg=mc;
 }

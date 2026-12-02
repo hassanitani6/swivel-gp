@@ -1,4 +1,4 @@
-const BUILD='0.10.0-m2 · '+'2026-12-02';console.info('Swivel GP '+BUILD);
+const BUILD='0.11.0-m3 · '+'2026-12-02';console.info('Swivel GP '+BUILD);
 'use strict';
 /* ===== Swivel GP — core: data, helpers, audio, music, models ===== */
 const $=id=>document.getElementById(id);
@@ -26,21 +26,21 @@ const DRIVERS=[
 /* Chairs: stats are multipliers; mass decides shoving; ab = unique ability key (see c.js) */
 const CHAIRS=[
  {name:'Task Chair',model:'office',fab:1,desc:'Zippy and forgiving',top:0.9712,acc:1.22,turn:1.14,drift:1,mass:1,ab:'recover',abn:'Quick Recovery',abd:'Springs back to speed after a hit or wall bump.',color:0x39465e,color2:0x252c3c,back:.46,w:.9,arms:0,head:0,stripe:0},
- {name:'The Executive',model:'office',desc:'Slow to wind up, strong flat out',top:1.0055,acc:0.9,turn:.9,drift:.95,mass:1.5,ab:'heavy',abn:'Heavyweight',abd:'Wins shoving matches; lighter chairs bounce off.',color:0x4a2e1c,color2:0x2f1d10,back:.64,w:1.12,arms:1,head:0,stripe:0,tuft:1},
+ {name:'The Executive',model:'office',desc:'Slow to wind up, strong flat out',top:1.003,acc:0.9,turn:.9,drift:.95,mass:1.5,ab:'heavy',abn:'Heavyweight',abd:'Wins shoving matches; lighter chairs bounce off.',color:0x4a2e1c,color2:0x2f1d10,back:.64,w:1.12,arms:1,head:0,stripe:0,tuft:1},
  {name:'Ergo 9000',model:'office',fab:1,desc:'Balanced at everything',top:0.9913,acc:1,turn:1,drift:1,mass:1,ab:'lumbar',abn:'Lumbar Support',abd:'A drift cut short still pays out its boost.',color:0x5d6573,color2:0x2b3140,back:.62,w:1,arms:1,head:1,stripe:0},
- {name:'Gamer Throne',model:'office',desc:'Built to go sideways',top:0.9881,acc:.92,turn:1.02,drift:1.18,mass:1,ab:'rgb',abn:'RGB Overdrive',abd:'Drift boosts last 20% longer.',color:0x17181d,color2:0x8a2c2c,back:.7,w:1,arms:1,head:0,stripe:1},
- {name:'Golden Throne',model:'office',desc:'Win any Grand Prix to unlock',top:0.9854,acc:1.0,turn:1.03,drift:1.08,mass:1.15,ab:'gold',abn:'Royal Gift',abd:'Starts every race holding a free item.',color:0xb8913a,color2:0x6a1a26,back:.72,w:1.1,arms:1,head:0,stripe:1,gold:1,lock:1},
+ {name:'Gamer Throne',model:'office',desc:'Built to go sideways',top:0.985,acc:.92,turn:1.02,drift:1.18,mass:1,ab:'rgb',abn:'RGB Overdrive',abd:'Drift boosts last 20% longer.',color:0x17181d,color2:0x8a2c2c,back:.7,w:1,arms:1,head:0,stripe:1},
+ {name:'Golden Throne',model:'office',desc:'Win any Grand Prix to unlock',top:0.983,acc:1.0,turn:1.03,drift:1.08,mass:1.15,ab:'gold',abn:'Royal Gift',abd:'Starts every race holding a free item.',color:0xb8913a,color2:0x6a1a26,back:.72,w:1.1,arms:1,head:0,stripe:1,gold:1,lock:1},
  {name:'Bar Stool',model:'stool',desc:'Tiny, light and twitchy',top:0.9786,acc:1.12,turn:1.16,drift:1,mass:.7,ab:'spinmaster',abn:'Spin Master',abd:'Spin-outs are over a quarter faster.',color:0x2a2a2e,color2:0x9aa0aa,w:.8},
- {name:'Bean Bag Dolly',model:'bean',desc:'Heavy, soft and slow to turn',top:0.9905,acc:.93,turn:0.88,drift:.85,mass:1.4,ab:'cushion',abn:'Cushioned',abd:'Obstacles and wall hits barely slow it, but it turns like a sofa.',color:0x56657a,color2:0x6b7b92,w:1.2},
- {name:'Exercise Ball',model:'ball',desc:'Bouncy and a little unpredictable',top:0.9797,acc:1.05,turn:1.05,drift:1,mass:.9,ab:'bounce',abn:'Big Bounce',abd:'Higher jumps, bigger landing and pad boosts.',color:0x3d6b78,color2:0x2b3140,w:1},
- {name:'Recliner',model:'recliner',desc:'Relaxed. Mid speed, lazy start',top:1.0046,acc:.78,turn:.88,drift:.9,mass:1.2,ab:'feetup',abn:'Feet Up',abd:'A 7 s one-hit shield about every 30 s, but 5% slower while it is up. The bar shows when it is ready.',color:0x5b3a28,color2:0x3a2418,w:1.15},
+ {name:'Bean Bag Dolly',model:'bean',desc:'Heavy, soft and slow to turn',top:1.0,acc:.93,turn:0.88,drift:.85,mass:1.4,ab:'cushion',abn:'Cushioned',abd:'Obstacles and wall hits barely slow it, but it turns like a sofa.',color:0x56657a,color2:0x6b7b92,w:1.2},
+ {name:'Exercise Ball',model:'ball',desc:'Bouncy and a little unpredictable',top:0.982,acc:1.05,turn:1.05,drift:1,mass:.9,ab:'bounce',abn:'Big Bounce',abd:'Higher jumps, bigger landing and pad boosts.',color:0x3d6b78,color2:0x2b3140,w:1},
+ {name:'Recliner',model:'recliner',desc:'Relaxed. Mid speed, lazy start',top:1.010,acc:.78,turn:.88,drift:.9,mass:1.2,ab:'feetup',abn:'Feet Up',abd:'A 7 s one-hit shield about every 30 s, but 5% slower while it is up. The bar shows when it is ready.',color:0x5b3a28,color2:0x3a2418,w:1.15},
  {name:'Drafting Stool',model:'draft',desc:'Tall and slim, good top speed',top:0.977,acc:0.9,turn:.95,drift:.95,mass:.85,ab:'slip',abn:'Slipstream',abd:'Builds up to +6% speed while tucked right behind another racer (white streaks).',color:0x3b3f46,color2:0xb5bcc6,w:.85},
- {name:'Bdog',model:'bdog',desc:'A porcelain classic on casters',top:0.9561,acc:1.05,turn:.95,drift:1,mass:1.1,ab:'flush',abn:'Royal Flush',abd:'Flushes a speed burst every 16 s. The burst leaves a slippery trail that wears off in 3 s.',color:0xeeeeea,color2:0xc9c9c2,w:1.05},
+ {name:'Bdog',model:'bdog',desc:'A porcelain classic on casters',top:0.961,acc:1.05,turn:.95,drift:1,mass:1.1,ab:'flush',abn:'Royal Flush',abd:'Flushes a speed burst every 16 s. The burst leaves a slippery trail that wears off in 3 s.',color:0xeeeeea,color2:0xc9c9c2,w:1.05},
  {name:'Jordan',model:'jordan',desc:'The life of the office party: a drinks trolley',top:0.9918,acc:.98,turn:.92,drift:.95,mass:1.2,ab:'openbar',abn:'Open Bar',abd:'Drops a spilled-drink puddle about every 17 s, and when an opponent hits it. Puddles last 5 s.',color:0x7a2a35,color2:0x3a3f46,w:1.1},
  {name:"Captain's Chair",model:'captain',desc:'Weathered oak, brass and a little ship\'s wheel',top:0.9888,acc:.95,turn:.9,drift:1,mass:1.3,ab:'broadside',abn:'Broadside',abd:'Fires a cannonball ahead every 18 s (a smoke puff warns first) or on a full drift.',color:0x4a3220,color2:0xb08a3a,w:1.1},
  {name:'Shopping Trolley',model:'trolley',desc:'Two baskets, wobbly wheels',top:0.9975,acc:.95,turn:.9,drift:.9,mass:1.1,ab:'dual',abn:'Two Baskets',abd:'Carries two items at once.',color:0x9a2f2a,color2:0xb5bcc6,w:1.1},
  {name:'Barber Chair',model:'barber',desc:'Plush, heavy and hydraulic',top:0.9954,acc:.95,turn:.95,drift:.95,mass:1.3,ab:'pump',abn:'Hydraulic Pump',abd:'Higher jumps and a small stomp shockwave after a big jump.',color:0x6e1e26,color2:0xb5bcc6,w:1.15},
- {name:'Lawn Chair',model:'lawn',desc:'Folding, floaty, and tied to balloons',top:1.0094,acc:1.1,turn:1.1,drift:.95,mass:.6,ab:'float',abn:'Balloon Lift',abd:'Long, floaty glides off ramps.',color:0x4f7a5a,color2:0xe6e2d6,w:1}
+ {name:'Lawn Chair',model:'lawn',desc:'Folding, floaty, and tied to balloons',top:0.991,acc:1.1,turn:1.1,drift:.95,mass:.6,ab:'float',abn:'Balloon Lift',abd:'Long, floaty glides off ramps.',color:0x4f7a5a,color2:0xe6e2d6,w:1}
 ];
 const AIC=CHAIRS.map((c,i)=>i).filter(i=>!CHAIRS[i].lock);
 const TRACKS=[
@@ -251,7 +251,7 @@ function musicTick(){if(!AC||!MUS.song||AC.state!=='running')return;const s=MUS.
     if(i===2||i===6)noise(.13,.11,'bandpass',1800,t,mG);
     noise(.03,.035,'highpass',7500,t,mG);if(s.hat16)noise(.02,.02,'highpass',8000,t+sd/2,mG);
     MUS.step++;MUS.next+=sd}}
-setInterval(musicTick,60);
+setInterval(()=>musicTick(),60);
 
 /* ---------- three helpers ---------- */
 const lin=h=>new THREE.Color(h).convertSRGBToLinear();

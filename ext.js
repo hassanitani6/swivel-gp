@@ -24,6 +24,8 @@ function relY(k){return k.y-(k.gH||0)}
 
 /* ---------- lap phases and timers ---------- */
 const EXT={zones:[],haz:[],vis:[],on:false};
+/* shared hazard clock: offline = raceT; online = raceT + HZ.off, where HZ.off slews toward the host's announced race clock (see c.js netApply) so every client sees the same phase */
+const HZ={off:0,n:0};function hzT(){return raceT+HZ.off}
 const frac1=v=>((v%1)+1)%1;
 function phaseOf(lap){const L=(typeof RC!=='undefined'&&RC&&RC.laps)||3;return lap<=1?1:lap>=L?3:2}
 function inWin(w,lap){if(!w)return true;const p=phaseOf(lap);return p>=w[0]&&p<=w[1]}
@@ -36,7 +38,7 @@ function zoneActive(z,t,lap){if(!inWin(z.lap,lap))return false;if(z.on&&!(frac1(
 /* grounded kart on the main strand. Returns {g: grip multiplier, m: top-speed multiplier, cx,cz: carry velocity (m/s), b: 1 = speed strip} */
 const _zf={g:1,m:1,cx:0,cz:0,b:0};
 function zoneFx(k){const o=_zf;o.g=1;o.m=1;o.cx=0;o.cz=0;o.b=0;if(!EXT.zones.length||k.onShort||!k.grounded||k.gone)return o;
-  const mi=k.mi,lat=latOf(k),lap=k.lap,t=raceT;
+  const mi=k.mi,lat=latOf(k),lap=k.lap,t=hzT();
   for(const z of EXT.zones){if(mi<z.ia||mi>z.ib||lat<z.lo||lat>z.hi||!zoneActive(z,t,lap))continue;
     switch(z.kind){case'conv':o.cx+=TR.T[mi].x*z.v;o.cz+=TR.T[mi].z*z.v;break;case'side':o.cx+=TR.Nn[mi].x*z.v;o.cz+=TR.Nn[mi].z*z.v;break;case'slow':if(z.m<o.m)o.m=z.m;break;case'ice':if(z.g<o.g)o.g=z.g;break;case'boost':o.b=1;break}}
   return o}
@@ -44,7 +46,7 @@ function zoneFx(k){const o=_zf;o.g=1;o.m=1;o.cx=0;o.cz=0;o.b=0;if(!EXT.zones.len
 /* ---------- timed hazards ---------- */
 function armHit(px,pz,dx,dz,len,x,z,r){const ax=x-px,az=z-pz,t=clamp(ax*dx+az*dz,0,len),ex=ax-dx*t,ez=az-dz*t;return ex*ex+ez*ez<r*r}
 /* called once per step; only locally simulated karts are tested (the victim's own client decides, like movers and gates) */
-function hazTick(){if(!EXT.haz.length)return;const N=TR.N,t=raceT;
+function hazTick(){if(!EXT.haz.length)return;const N=TR.N,t=hzT();
   for(const h of EXT.haz){const closed=h.kind==='bar'?barClosed(h,t):true,ang=(h.kind==='swing'||h.kind==='spin')?swingAng(h,t):0,ph=h.kind==='impact'?impactPhase(h,t):0;
     if(h.kind==='bar'&&!closed)continue;if(h.kind==='impact'&&ph!==2)continue;
     let dx=0,dz=0;if(h.kind==='swing'||h.kind==='spin'){const c=Math.cos(ang),s=Math.sin(ang);dx=h.bx*c-h.bz*s;dz=h.bx*s+h.bz*c}
@@ -59,14 +61,14 @@ function hazTick(){if(!EXT.haz.length)return;const N=TR.N,t=raceT;
 /* ---------- AI ---------- */
 /* slow down for a barrier arm that will be closed when we get there */
 function aiBarBrake(k){if(!EXT.haz.length||k.speed<12)return 0;const N=TR.N,sp=TR.sp;for(const h of EXT.haz){if(h.kind!=='bar')continue;if(!inWin(h.lap,k.lap)||Math.abs((k.gH||0)-h.h)>2.6)continue;const di=(h.i-k.mi+N)%N;if(di<2||di>34)continue;const ta=di*sp/Math.max(k.speed,6);
-    if(barClosed(h,raceT+ta)||barClosed(h,raceT+ta+.35)||barClosed(h,raceT+ta-.25))return di*sp<42?1:0}return 0}
+    if(barClosed(h,hzT()+ta)||barClosed(h,hzT()+ta+.35)||barClosed(h,hzT()+ta-.25))return di*sp<42?1:0}return 0}
 /* swing / spin arms and strikes: pick a free lane (the arms always leave one) and, for a strike that will land on us, brake. Skill decides how well. Returns lateral target or null. */
 function aiHaz(k){if(!EXT.haz.length||k.onShort)return null;const N=TR.N,hwl=TR.hw-1.45;let lat=null;
   for(const h of EXT.haz){if(h.kind==='bar'||!inWin(h.lap,k.lap)||Math.abs((k.gH||0)-h.h)>2.6)continue;const di=(h.i-k.mi+N)%N;if(di<2||di>(h.kind==='impact'?34:30))continue;
     const sk=RC.cls!=null&&CLASSES[RC.cls]?CLASSES[RC.cls].sk:.5;if(((k.slot*7+h.i*3)%10)/10>.35+.65*sk)continue;
     if(h.kind==='swing'){lat=-h.side*hwl}
     else if(h.kind==='spin'){const gap=h.len+1.45,s=(k.latC||0)>=h.lat?1:-1;lat=clamp(h.lat+s*(gap+.65),-hwl,hwl);if(Math.abs(lat-h.lat)<gap)lat=clamp(h.lat-s*(gap+.65),-hwl,hwl)}
-    else if(h.kind==='impact'){const ta=di*TR.sp/Math.max(k.speed,6),arr=raceT+ta;let danger=false;for(let q=-.5;q<=.5;q+=.5){if(impactPhase(h,arr+q)>=0){danger=true;break}}if(!danger)continue;
+    else if(h.kind==='impact'){const ta=di*TR.sp/Math.max(k.speed,6),arr=hzT()+ta;let danger=false;for(let q=-.5;q<=.5;q+=.5){if(impactPhase(h,arr+q)>=0){danger=true;break}}if(!danger)continue;
       const r=h.r+1.6,a=clamp(h.lat+r,-hwl,hwl),b=clamp(h.lat-r,-hwl,hwl),da=Math.abs(a-h.lat),db=Math.abs(b-h.lat);
       if(da>=r-.2||db>=r-.2)lat=(da>=r-.2&&(db<r-.2||Math.abs(a-(k.latC||0))<=Math.abs(b-(k.latC||0))))?a:b}}
   return lat}
@@ -152,7 +154,7 @@ function deckBuild(def){if(!TR.hasElev)return;const N=TR.N,P=TR.P,T=TR.T,H=TR.H,
 function extBuild(def,hi){EXT.zones=[];EXT.haz=[];EXT.on=!!(def.zones&&def.zones.length||def.haz&&def.haz.length||def.elev&&def.elev.length);
   deckBuild(def);zoneBuild(def);hazBuild(def)}
 /* ---------- per-frame visuals ---------- */
-function extVisual(dt){if(!EXT.on)return;const t=raceT;let laps=[];for(const v of views)if(v.kart)laps.push(Math.max(1,v.kart.lap));if(!laps.length)laps=[1];
+function extVisual(dt){if(!EXT.on)return;const t=hzT();let laps=[];for(const v of views)if(v.kart)laps.push(Math.max(1,v.kart.lap));if(!laps.length)laps=[1];
   const vis=w=>laps.some(l=>inWin(w,l)),act=z=>laps.some(l=>zoneActive(z,t,l));
   const adv=new Map();
   for(const o of EXT.zones){const ok=vis(o.lap);o.mesh.visible=ok;if(!ok)continue;const a=act(o);o.mat.opacity=o.on?(a?.95:.28):.92;

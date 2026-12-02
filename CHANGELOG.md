@@ -1,5 +1,17 @@
 # Swivel GP changelog
 
+## 0.11.0-m3 (2026-12-02)
+- Profile and progression: coins and XP from every race (placement, tricks, drift boosts, hits, clean laps), 30 levels, unlocks for chairs, drivers, tracks and cups, 36 challenges with toasts, cheap cosmetics (chair paint, outfit, trail colour, horn). Cup 2 opens by finishing Cup 1. Golden Throne stays the prestige unlock. Options has "Unlock everything". Online and 2-player never lock anything. M2 saves migrate (Cup trophies carry over as unlocks and XP); a corrupt save falls back to defaults.
+- Onboarding: skippable "First day at the office" tutorial (7 steps, pass or retry), first-time hints that stop once done, refreshed How to Play, compendium of items, chairs, drivers and tracks.
+- Options: key rebinding for both players with conflict swap and reset, gamepad layout display with swap and invert, separate music, effects and voice volume, Low/High graphics, shake and flash sliders, reduce motion, colour-blind cues, HUD size, hold or toggle drift, auto-accelerate, captions and visual cues for audio warnings. Pause menu has a controls card.
+- Records: per-track best race and best lap per class with chair and driver, Time Trial medals (bronze, silver, gold, developer) from bot data, a ghost of your best Time Trial lap, stats screen, Grand Prix podium ceremony, results with per-lap times and awards.
+- Audio: per-track music with intro, loop and final-lap variant, menu, results and podium themes, ducking, more varied effects, crowd and ambience, UI sounds, mobile unlock on first input.
+- Online: lobby with driver and chair previews, ready states, host picks cup or track, laps, class, items and CPU fill; rematch and next track; emotes; clear connection errors; rejoin by code after a reload; name validation. Message shapes unchanged (new fields only).
+- Hazard phase online: the host's race time rides in the kart packet and clients slew their hazard clock toward it, so swinging arms and spinners agree to within about one network hop instead of the start skew.
+- Balance: Lawn Chair and Gamer Throne retuned (top speed) so every chair wins 14 to 21 percent (400 races per class) and averages within 0.3 places of the mean (was Lawn Chair 31 percent, Gamer Throne 28).
+- Fixes: start-line lap counter flicker, minimap raised roads now cyan, split-screen overlay test no longer flakes (pranks are only dropped during Star or Rocket, by design; the test now clears those states), credits screen, title attract mode.
+- Playtest suite: new t_m3.js and t_m3b.js.
+
 ## 0.10.0-m2 (2026-12-02)
 - Eight tracks in two cups. Cup 1, Nine to Five: Cubicle Circuit, Gridlock Garage, Terminal Velocity, Downtown Dash. Cup 2, Beyond the Building: Server Farm, Topping Out, Lunar Lunchbreak, Cloud Nine Skyway. Every track has a signature set-piece and lap-by-lap changes (hazards and zones switch on or reverse on lap 2 or 3).
 - New mechanics: zones (conveyor, wind, slow, ice, boost, some on a timer), timed hazards (swinging arm, spinner, bar, impact strike with a warning ring), elevation with raised decks, crossovers (a road passing over itself) and drops. All deterministic from race time, lap and track position: no new online messages, the packed kart state is unchanged.
