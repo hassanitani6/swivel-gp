@@ -32,3 +32,41 @@ Everything below is a pure function of race time, lap and track position, so eve
 - AI: brakes for tight corners and closing bars, picks lanes around swing/spin arms and strikes, skill-gated.
 - Saves: best times are keyed by track id (name based), Cup 2 trophies use the new `cups2` key; old keys are untouched.
 - Limits: hazard phase online equals the clients' GO skew; AI-vs-AI statistics cannot judge fun.
+
+## Driver perks (0.12.0-cast): fourteen drivers, one perk each
+All perks are decided by the kart that is affected (the victim's own client, like every other prank), so there are no new network messages. Each perk is a flag on `k.st` set in `newKart` (c.js) from the driver's perk name.
+| Driver | Perk | Effect (final numbers) |
+|---|---|---|
+| Bdog | Lucky Streak | strong-item weights x1.9 (f.js itemWeights) |
+| Jordan | Showboat | jump, air-time, trick and boost-pad boosts x1.5 |
+| Ben | Heavy Duty | obstacles slow him x0.85 (others x0.5), wall hits x0.985 (others x0.82) |
+| Hassan | Corner Office | drift charges 25% faster |
+| Evan | Smooth Talker | the first hit or prank of each lap is ignored (a shield is used first); at least 32 s apart; a shrugged hit still costs a 28% speed wobble |
+| Coulton | Whale Song | blocks one prank per race (after a shield); the incoming-shot warning appears 5.6 s ahead instead of 3.2 s |
+| Zero | Caffeinated | every boost lasts 30% longer |
+| Vessey | Firewall | starts with a 7 s shield; spin-outs 20% shorter |
+| Taylor | Mud Tires | slow zones (mud, wet cement) cost half the top speed; mass x1.25 so he wins shoves |
+| Yakob | Low Profile | acceleration x1.10, mass x0.85, projectile hit radius 1.55 m instead of 1.9 m |
+| Spinny | Rock Solid | never displaced by kart-kart shoves (the other kart takes the whole separation), wall hits x0.97, obstacles x0.8; acceleration x0.94 but top speed x1.02 |
+| Alex | Classified | for 2.5 s after using an item homing shots (staple, plane, audit) pass through him, Meeting and Keyboard Swap are ignored, and shooters skip him when choosing a target; a HUD strip shows every rival's held item (local and CPU rivals; held items are not sent online) |
+| Michael | Deadline | top speed +0.4% ramping in over 120 s, +1.2% on the final lap |
+| Mason | Unsettling Calm | rivals slipstreaming him gain half as much; prank timers (swap, fire drill, lag, pop-up, toner, slow-mo) run 1.6x faster; spin-outs 12% shorter |
+Signature chairs (Bdog on The Porcelain Throne, Jordan on The Open Bar, Zero on Redline GX) are cosmetic: a gold star on the select screens and sparkles in the race, no stat change.
+Balance (all-AI, 750 races across Intern, Manager, Executive, random 6-of-14 fields, random chairs, 2 laps; mean finish 3.50, win rate expected 7.1% per race):
+| Driver | Mean finish | vs mean | Wins per race |
+|---|---|---|---|
+| Evan | 3.23 | -0.27 | 8.4% |
+| Vessey | 3.34 | -0.16 | 8.5% |
+| Michael | 3.37 | -0.13 | 9.1% |
+| Spinny | 3.41 | -0.09 | 8.0% |
+| Hassan | 3.43 | -0.07 | 9.6% |
+| Coulton | 3.43 | -0.07 | 7.5% |
+| Zero | 3.46 | -0.04 | 7.5% |
+| Mason | 3.52 | +0.02 | 6.9% |
+| Yakob | 3.53 | +0.03 | 6.7% |
+| Jordan | 3.53 | +0.03 | 6.7% |
+| Bdog | 3.60 | +0.10 | 5.5% |
+| Taylor | 3.63 | +0.13 | 5.9% |
+| Alex | 3.73 | +0.23 | 5.3% |
+| Ben | 3.80 | +0.30 | 4.5% |
+Every driver is within +-0.30 of the mean (limit 0.45) and wins 4.5 to 9.6% of races. Sampling noise is about +-0.1. Human balance is unknown.

@@ -7,6 +7,9 @@ Office chair racing in the browser: Grand Prix, Quick Race, Time Trial, 2-player
 2. In the repository: Settings → Pages → Source "Deploy from a branch", branch `main`, folder `/ (root)` → Save.
 3. After a minute the game is at `https://<your-username>.github.io/<repository-name>/`.
 
+## The cast
+Fourteen drivers, each with one perk, each a 3D character from the model kit (as_drv_<id>.glb for High graphics, as_drv_<id>_lo.glb for Low; k.js is the kit adapter, cast.js decides what to load). Models are fetched on demand: a race loads only the drivers on the grid. If a model file is missing the game falls back to a simpler built-in character for that driver, so the game never depends on them. To update the characters, replace the as_drv_*.glb files and k.js with the new export.
+
 ## Playing online
 Main menu → Online → pick driver and chair → Create a new room. Send friends the link and the four-letter code; they choose Online, type the code and press Join. The host's tab must stay open.
 
@@ -29,7 +32,7 @@ Current Chrome, Edge, Firefox and Safari (desktop and phone). Chrome or Edge giv
 
 ## Troubleshooting
 - Online will not connect: some school, office and mobile networks block WebRTC. Try another network or a phone hotspot. Make sure everyone uses the same game link.
-- Low frame rate: Options > Graphics > Low.
+- Low frame rate: Options > Graphics > Low (also loads the smaller character models), and Options > Name tags off.
 - No sound: tap or press a key once (browsers block audio until you do), then check Options volumes.
 - Wrong keys or a stuck binding: Options > Controls > Reset to defaults.
 - Saves live in this browser. Clearing site data erases them.
