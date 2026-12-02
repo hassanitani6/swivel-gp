@@ -8,7 +8,8 @@ const MAXLVL=30;
 /* ---------- unlock table: kind -> index -> rule. {s:1} start; {l:n} level n; {cup:n} finish cup n (1-based) in any class; {gold:1} win any Grand Prix; {ch:id} challenge ---------- */
 const UNLOCKS={
  chair:{0:{s:1},1:{s:1},2:{s:1},3:{l:2},4:{gold:1},5:{s:1},6:{s:1},7:{s:1},8:{l:3},9:{l:4},10:{cup:1},11:{l:6},12:{cup:2},13:{l:5},14:{ch:'tricks25'},15:{l:8}},
- driver:{0:{s:1},1:{s:1},2:{s:1},3:{cup:1},4:{l:2},5:{l:4},6:{cup:2}},
+ /* 14 drivers (0.12.0-cast): six from the start (Bdog, Jordan, Ben, Hassan, Evan, Zero), the rest by level, cup or challenge. Every M3 unlock event still opens at least one driver. */
+ driver:{0:{s:1},1:{s:1},2:{s:1},3:{s:1},4:{s:1},5:{l:2},6:{s:1},7:{cup:1},8:{l:4},9:{cup:2},10:{ch:'untouch'},11:{ch:'hits10'},12:{l:10},13:{l:6}},
  track:{0:{s:1},1:{s:1},2:{s:1},3:{s:1},4:{cup:1},5:{cup:1},6:{cup:1},7:{cup:1}}};
 function unlockText(r){return r.s?'Unlocked from the start':r.l?'Reach level '+r.l:r.cup?'Finish the '+CUPS[r.cup-1].name+(r.cup===2?' (needs cup 1 first)':'')+' in any class':r.gold?'Win a Grand Prix (1st place)':r.ch?'Challenge: '+((CHALLENGES.find(c=>c.id===r.ch)||{}).name||r.ch):''}
 /* ---------- challenges ---------- */
@@ -35,7 +36,8 @@ const CHALLENGES=[
  {id:'hits60',ic:'😈',name:'Office Menace',desc:'Land 60 hits on rivals with items.',xp:200,f:s=>s.pf.st.hits>=60},
  {id:'chairs5',ic:'💺',name:'Seat Hopper',desc:'Win races with 5 different chairs.',xp:120,f:s=>Object.keys(s.pf.st.chairWin).length>=5},
  {id:'chairs16',ic:'👑',name:'Chairman of the Board',desc:'Win a race on every chair.',xp:400,f:s=>CHAIRS.every((c,i)=>s.pf.st.chairWin[i])},
- {id:'drivers7',ic:'🧑‍💼',name:'Team Player',desc:'Win a race with every driver.',xp:250,f:s=>DRIVERS.every((c,i)=>s.pf.st.drvWin[i])},
+ {id:'drivers14',ic:'🧑‍💼',name:'Team Player',desc:'Win a race with every one of the 14 drivers.',xp:400,f:s=>DRIVERS.every((c,i)=>s.pf.st.drvWin[i])},
+ {id:'sigpair',ic:'⭐',name:'Matching Set',desc:'Finish a race with a driver on their signature chair (Bdog, Jordan or Zero).',xp:80,f:s=>s.E.finished&&!!s.R.sigPair},
  {id:'dist20',ic:'🛣️',name:'Marathon',desc:'Drive 20 km in total.',xp:120,f:s=>s.pf.st.dist>=20000},
  {id:'ttmed',ic:'⏱',name:'On the Clock',desc:'Earn any medal in Time Trial.',xp:80,f:s=>Object.keys(s.pf.med).length>=1},
  {id:'ttgold',ic:'🏅',name:'Gold Standard',desc:'Earn a gold medal in Time Trial.',xp:200,f:s=>Object.values(s.pf.med).some(m=>m>=3)},
@@ -61,17 +63,18 @@ PF.MED={"cubicle-circuit":{"0":[47.58,50.44,54.72,61.86],"1":[40.83,43.28,46.96,
 const MEDAL_NAMES=['None','Bronze','Silver','Gold','Developer'];
 
 /* ---------- save: sanitise + migrate (M2 saves keep working; corrupt values fall back to defaults) ---------- */
-const OPT_DEF={music:.5,sfx:.8,voice:.8,gfx:1,laps:3,shake:1,flash:1,hud:1,rm:0,driftToggle:0,autoGas:0,cb:0,cc:0,padLayout:0,padInvert:0,unlockAll:0,hints:1};
+const OPT_DEF={music:.5,sfx:.8,voice:.8,gfx:1,laps:3,shake:1,flash:1,hud:1,rm:0,driftToggle:0,autoGas:0,cb:0,cc:0,padLayout:0,padInvert:0,unlockAll:0,hints:1,tags:1};
 const pnum=(v,d,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
 const pisObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 function defPf(){return{v:1,xp:0,coins:0,st:{races:0,wins:0,pod:0,tricks:0,boosts:0,ultra:0,hits:0,dist:0,time:0,laps:0,short:0,pstart:0,online:0,split:0,ghostBeat:0,ttRuns:0,gps:0,chairWin:{},chairUse:{},drvWin:{},drvUse:{}},
  un:{cup1:0,cup2:0,gold:0},cw1:{},cw2:{},ch:{},med:{},own:{paint:[0],outfit:[0],trail:[0],horn:[0]},eq:{paint:0,outfit:0,trail:0,horn:0},seen:{},tutDone:0,mig:0}}
 function sanitizeSave(){
+ PF.ver0=pisObj(SAVE)?(SAVE.ver|0):0;
  if(!pisObj(SAVE))SAVE={};const D={best:{},lap:{},cups:{},cups2:{},nick:'',opt:{}};for(const k in D)if(typeof SAVE[k]!==typeof D[k]||!SAVE[k]||(k!=='nick'&&!pisObj(SAVE[k])))SAVE[k]=D[k];
  SAVE.nick=String(SAVE.nick||'').slice(0,12);
  const o=SAVE.opt;for(const k in OPT_DEF)o[k]=typeof OPT_DEF[k]==='number'&&typeof o[k]!=='number'?OPT_DEF[k]:o[k];
  for(const k of['music','sfx','voice'])o[k]=pnum(o[k],OPT_DEF[k],0,1);o.gfx=o.gfx?1:0;o.laps=clamp(Math.round(pnum(o.laps,3,1,9)),1,5);o.shake=pnum(o.shake,1,0,1);o.flash=pnum(o.flash,1,0,1);o.hud=pnum(o.hud,1,.8,1.5);
- for(const k of['rm','driftToggle','autoGas','cb','cc','padInvert','unlockAll','hints'])o[k]=o[k]?1:0;o.padLayout=o.padLayout===1?1:0;
+ for(const k of['rm','driftToggle','autoGas','cb','cc','padInvert','unlockAll','hints','tags'])o[k]=o[k]?1:0;o.padLayout=o.padLayout===1?1:0;
  for(const k of['best','lap','cups','cups2'])for(const x in SAVE[k])if(typeof SAVE[k][x]!=='number'||!isFinite(SAVE[k][x]))delete SAVE[k][x];
  SAVE.tut=pisObj(SAVE.tut)?SAVE.tut:{r:0,d:0};SAVE.rec=pisObj(SAVE.rec)?SAVE.rec:{};
  /* profile */
@@ -88,18 +91,39 @@ function sanitizeSave(){
  SAVE.pf=P;
  /* key bindings: validated in opt.js (needs the action list); keep only well-formed entries here */
  if(!pisObj(SAVE.keys))SAVE.keys={};
- SAVE.ver=3;return SAVE}
+ SAVE.ver=Math.max(3,SAVE.ver|0);if(typeof PF.migrate4==='function')PF.migrate4();return SAVE}
 sanitizeSave();
 
 /* ---------- level / unlock queries ---------- */
 PF.level=(xp)=>{xp=xp==null?SAVE.pf.xp:xp;let L=1;while(L<MAXLVL&&xp>=XP_NEED(L)){xp-=XP_NEED(L);L++}return L};
 PF.levelInfo=(xp)=>{xp=xp==null?SAVE.pf.xp:xp;let L=1;while(L<MAXLVL&&xp>=XP_NEED(L)){xp-=XP_NEED(L);L++}return{L,cur:L>=MAXLVL?0:xp,need:L>=MAXLVL?0:XP_NEED(L)}};
 PF.ruleOK=(r)=>{const P=SAVE.pf;return !!(r.s||(r.l&&PF.level()>=r.l)||(r.cup&&P.un['cup'+r.cup])||(r.gold&&P.un.gold)||(r.ch&&P.ch[r.ch]))};
-PF.has=(kind,i)=>{if(SAVE.opt.unlockAll)return true;const r=UNLOCKS[kind]&&UNLOCKS[kind][i];return r?PF.ruleOK(r):true};
+PF.has=(kind,i)=>{if(SAVE.opt.unlockAll)return true;if(kind==='driver'&&Array.isArray(SAVE.pf.gd)&&SAVE.pf.gd.includes(i))return true;const r=UNLOCKS[kind]&&UNLOCKS[kind][i];return r?PF.ruleOK(r):true};
 /* what a screen may offer: split-screen and online never lock anything (friends must not be locked out) */
 PF.can=(kind,i)=>PF.has(kind,i)||cfg.mode==='2p'||cfg.mode==='online';
 PF.snap=()=>{const s=[];for(const k in UNLOCKS)for(const i in UNLOCKS[k])if(PF.ruleOK(UNLOCKS[k][i]))s.push(k[0]+i);return s};
 PF.nameOf=id=>{const k=id[0],i=+id.slice(1);return k==='c'?CHAIRS[i].name:k==='d'?DRIVERS[i].name+' (driver)':TRACKS[i].name+' (track)'};
+
+/* ---------- 0.12.0-cast: roster change migration (save ver 3 -> 4) ----------
+   - driver stats: old Dejevan (6) -> Evan (4); every other old driver's count moves to the 'x' (former cast) bucket, so favourites and totals survive
+   - records / ghost: chair names renamed (Bdog, Jordan, Gamer Throne), driver Dejevan -> Evan, other old drivers -> 'Former cast'; times are untouched
+   - unlocks are rule based, so the new table already opens at least as many drivers as the M3 table did; if a save somehow has fewer, extra drivers are granted (SAVE.pf.gd)
+   - challenge 'drivers7' (win with all 7) becomes 'drivers14' and stays earned */
+PF.OLD_DRV=['Dana','Kev','Sam','Margo','Lou','Tess','Dejevan'];
+PF.CH_RENAME={'Bdog':'The Porcelain Throne','Jordan':'The Open Bar','Gamer Throne':'Redline GX'};
+PF.fixCh=n=>PF.CH_RENAME[n]||n;
+PF.fixDr=n=>DRIVERS.some(d=>d.name===n)&&!PF.OLD_DRV.includes(n)?n:n==='Dejevan'?'Evan':PF.OLD_DRV.includes(n)?'Former cast':n;
+PF.oldDrvCount=(P)=>{const L=PF.level(P.xp);return 3+(P.un.cup1?1:0)+(L>=2?1:0)+(L>=4?1:0)+(P.un.cup2?1:0)};
+PF.migrate4=function(){if(PF.ver0>=4&&SAVE.ver>=4)return false;const P=SAVE.pf;if(!P){SAVE.ver=4;return false}
+ const S=P.st,fresh=!(S.races>0||Object.keys(SAVE.rec).length);
+ for(const k of['drvUse','drvWin']){const o=S[k]||{},n={};let x=0;for(const i in o){const v=+o[i]||0;if(i==='x'){x+=v;continue}if(+i===6){n[4]=(n[4]|0)+v}else if(+i>=0&&+i<7){x+=v}else if(+i<DRIVERS.length&&PF.ver0>=4){n[i]=v}}if(x)n.x=x;S[k]=n}
+ const fx=r=>{if(!pisObj(r))return;if(typeof r.ch==='string')r.ch=PF.fixCh(r.ch);if(typeof r.dr==='string')r.dr=PF.fixDr(r.dr)};
+ for(const key in SAVE.rec){const r=SAVE.rec[key];if(pisObj(r)){fx(r.race);fx(r.lap);fx(r.tt)}}
+ try{const g=PF.gload(),ks=Object.keys(g);if(ks.length){for(const key of ks)fx(g[key]);PF.gsave(g)}}catch(e){}
+ if(P.ch.drivers7){if(!P.ch.drivers14)P.ch.drivers14=P.ch.drivers7;delete P.ch.drivers7}
+ if(!fresh||P.xp>0){const old=PF.oldDrvCount(P),now=DRIVERS.filter((_,i)=>PF.ruleOK(UNLOCKS.driver[i])).length;
+  if(now<old){const have=new Set(DRIVERS.map((_,i)=>i).filter(i=>PF.ruleOK(UNLOCKS.driver[i]))),gd=Array.isArray(P.gd)?P.gd.slice():[];for(let i=0;i<DRIVERS.length&&have.size+gd.length<old;i++)if(!have.has(i)&&!gd.includes(i))gd.push(i);P.gd=gd}}
+ SAVE.ver=4;PF.ver0=4;try{save()}catch(e){}return true};
 PF.cupOpen=(i)=>!i||PF.has('track',CUPS[i].tracks[0]);
 
 /* ---------- toasts ---------- */
@@ -131,7 +155,7 @@ function trailCol(k){const e=k.trail;if(!e)return Math.random()<.5?0xffd23f:0xff
 /* the player's cosmetics: the first local kart is built from copies of the driver / chair with the equipped colours (stats and names untouched) */
 (function(){const _nk=newKart;newKart=function(slot,dr,ch,ctl,grid,name){let mine=false;if(ctl==='local'&&!(typeof karts!=='undefined'&&karts.some(q=>q.ctl==='local'))&&!(RC&&(RC.fixed||RC.tut&&0))){mine=true;const E=SAVE.pf.eq,pa=COSMETICS.paint[E.paint],ou=COSMETICS.outfit[E.outfit];if(pa&&pa.c!=null)ch=Object.assign({},ch,{color:pa.c});if(ou&&ou.c!=null)dr=Object.assign({},dr,{shirt:ou.c})}
   const k=_nk.call(this,slot,dr,ch,ctl,grid,name);if(mine){const t=COSMETICS.trail[SAVE.pf.eq.trail];k.trail=t&&t.c||null}return k}})();
-PF.begin=(rc)=>{HZ.off=0;HZ.tgt=null;HZ.n=0;PF.R=PF.newR();PF.pst=null;PF.ghostBegin(rc);const k=PF.me();if(k){PF.prev={ls:0,dr:k.drifted|0,short:false,lap:0,drl:0}}if(!PF.lastSnap)PF.lastSnap=PF.snap()};
+PF.begin=(rc)=>{HZ.off=0;HZ.tgt=null;HZ.n=0;PF.R=PF.newR();{const m=PF.me();if(m)PF.R.sigPair=sigPair(m.dr,m.ch)}PF.pst=null;PF.ghostBegin(rc);const k=PF.me();if(k){PF.prev={ls:0,dr:k.drifted|0,short:false,lap:0,drl:0}}if(!PF.lastSnap)PF.lastSnap=PF.snap()};
 /* ---------- per-step tick (wrapped step) ---------- */
 (function(){const _st=step;step=function(dt){_st.apply(this,arguments);if(PF.R)PF.tick(dt)}})();
 PF.tick=function(dt){const k=PF.me();if(!k||!RC||RC.fixed)return;const P=SAVE.pf,R=PF.R,pv=PF.prev||(PF.prev={ls:0,dr:k.drifted|0,short:false,lap:0,drl:0});
@@ -172,7 +196,7 @@ PF.raceEnd=function(L){/* L = standings array at the moment the results screen o
  add(Math.min(R.tricks,12)*8,'Air tricks x'+R.tricks);add(Math.min(R.boosts,15)*4,'Drift boosts x'+R.boosts);add(Math.min(R.hits,8)*10,'Rivals hit x'+R.hits);add(R.cleanLaps*10,'Clean laps x'+R.cleanLaps);
  let base=xp;if(cm!==1&&xp>0){const bonus=base*(cm-1);B.push([CLASSES[RC.cls].name+' class '+(cm>1?'bonus':'adjust'),Math.round(bonus)]);xp+=bonus}
  xp=Math.round(xp);const coins=Math.round(xp*.5);const L0=PF.level();P.xp+=xp;P.coins+=coins;
- const S=P.st,ci=CHAIRS.findIndex(c=>c.name===k.ch.name),di=DRIVERS.findIndex(d=>d.name===k.dr.name);S.races++;
+ const S=P.st,ci=CHAIRS.findIndex(c=>c.name===k.ch.name),di=DRIVERS.findIndex(d=>d.id===k.dr.id);S.races++;
  if(fin&&place===1&&!tt){S.wins++;S.chairWin[ci]=(S.chairWin[ci]|0)+1;S.drvWin[di]=(S.drvWin[di]|0)+1}
  if(fin&&place<=3&&!tt)S.pod++;S.chairUse[ci]=(S.chairUse[ci]|0)+1;S.drvUse[di]=(S.drvUse[di]|0)+1
  if(RC.online&&fin)S.online++;if(RC.mode==='2p'&&fin)S.split++;if(tt)S.ttRuns++;
@@ -221,3 +245,5 @@ PF.ghostShow=(k,lt)=>{const G=PF.ghost;if(!G.S.length)return;
  const f=lt/GDT,i=Math.floor(f),u=f-i,S=G.S;if(i>=S.length-1){PF.gmesh.visible=false;return}PF.gmesh.visible=true;const a=S[Math.max(0,i)],b=S[Math.min(S.length-1,i+1)];
  const m=PF.gmesh;m.position.set(a[0]+(b[0]-a[0])*u,a[2]+(b[2]-a[2])*u,a[1]+(b[1]-a[1])*u);m.rotation.y=a[3]+angWrap(b[3]-a[3])*u};
 PF.ghostPos=(lt)=>{/* pure: interpolated [x,z,y,h] at lap time lt for the loaded ghost (used by tests) */const S=PF.ghost&&PF.ghost.S;if(!S)return null;const f=lt/GDT,i=Math.floor(f),u=f-i;if(i<0||i>=S.length-1)return null;const a=S[i],b=S[i+1];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,a[3]+angWrap(b[3]-a[3])*u]};
+
+PF.migrate4();/* 0.12.0-cast: roster migration (needs PF.gload / PF.level above) */

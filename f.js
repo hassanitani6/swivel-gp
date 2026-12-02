@@ -12,7 +12,7 @@ const IW={
  storm:[0,2,3,6,8,10],audit:[0,2,4,6,8,10],promo:[0,2,5,7,8,8],clock:[0,0,2,4,6,8],star:[0,0,2,5,8,10],rocket:[0,0,0,3,6,9]};
 const STRONG=new Set(['coffee3','star','rocket','audit','storm','plane','clock','promo']);
 function posIdx(k){let n=0;for(const o of karts)if(!o.gone)n++;n=Math.max(2,n);return clamp(Math.round((k.rank-1)/(n-1)*5),0,5)}
-function itemWeights(k,pi){const p=pi==null?posIdx(k):pi,h=k.hist||[],L=k.st&&k.st.lucky?1.6:1,w={};for(const i in IW){let x=IW[i][p];if(!x)continue;if(STRONG.has(i))x*=L;if(h[0]===i)x=0;else if(h[1]===i)x*=.35;if(x>0)w[i]=x}return w}
+function itemWeights(k,pi){const p=pi==null?posIdx(k):pi,h=k.hist||[],L=k.st&&k.st.lucky?1.9:1,w={};for(const i in IW){let x=IW[i][p];if(!x)continue;if(STRONG.has(i))x*=L;if(h[0]===i)x=0;else if(h[1]===i)x*=.35;if(x>0)w[i]=x}return w}
 function pickItem(k){if(RC.mode==='tt')return'coffee';const w=itemWeights(k);let t=0;for(const i in w)t+=w[i];let x=Math.random()*t,it='coffee';for(const i in w){x-=w[i];if(x<=0){it=i;break}}
   k.hist=[it,(k.hist||[])[0]];return it}
 

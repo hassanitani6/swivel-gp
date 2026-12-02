@@ -59,6 +59,7 @@ Object.assign(SCR,{
   optHead(g,'Gameplay');optChips(g,'Laps per race','laps',[[2,'2'],[3,'3'],[4,'4'],[5,'5']]);
   optChips(g,'Drift button','driftToggle',[[0,'Hold'],[1,'Toggle']],null,v=>v?'Tap once to start drifting, tap again to release the boost.':'Hold while turning, let go to release the boost.');
   optToggle(g,'Auto-accelerate','autoGas','You push automatically; the brake still works.');
+  optToggle(g,'Name tags','tags','Floating driver names above rival karts, to tell them apart from behind.',()=>{});
   optToggle(g,'Unlock everything','unlockAll','Every chair, driver and track is available (for party play). Progress still counts.',()=>PF.unlockToasts());
   optHead(g,'Accessibility');optSlider(g,'Camera shake',()=>SAVE.opt.shake,v=>{SAVE.opt.shake=v});optSlider(g,'Screen flashes',()=>SAVE.opt.flash,v=>{SAVE.opt.flash=v},{on:applyA11y});
   optToggle(g,'Reduce motion','rm','Turns off camera shake, caps flashes at 30%, stops flickering alarms and menu animations.',()=>{if(SAVE.opt.rm){SAVE.opt.shake=0;SAVE.opt.flash=Math.min(SAVE.opt.flash,.3)}applyA11y()});

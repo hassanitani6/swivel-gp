@@ -1,4 +1,4 @@
-const BUILD='0.11.0-m3 · '+'2026-12-02';console.info('Swivel GP '+BUILD);
+const BUILD='0.12.0-cast · '+'2026-12-02';console.info('Swivel GP '+BUILD);
 'use strict';
 /* ===== Swivel GP — core: data, helpers, audio, music, models ===== */
 const $=id=>document.getElementById(id);
@@ -14,34 +14,46 @@ let SAVE={best:{},lap:{},cups:{},cups2:{},nick:'',opt:{music:.5,sfx:.8,gfx:1,lap
 try{const s=JSON.parse(localStorage.getItem('swivelgp2')||'null');if(s){const o=Object.assign({},SAVE.opt,s.opt||{});Object.assign(SAVE,s);SAVE.opt=o}}catch(e){}
 function save(){try{localStorage.setItem('swivelgp2',JSON.stringify(SAVE))}catch(e){}}
 
+/* The cast: fourteen friends. id = model kit id (as_drv_<id>.glb). shirt/pants/hair/skin/style are the avatar + code-built fallback look; sig = signature chair index (cosmetic flourish only, no stats). */
 const DRIVERS=[
- {name:'Dana',role:'Accounting',perk:'Lucky Streak',desc:'Better odds on the strong items',shirt:0x2f6be0,pants:0x2d3140,hair:0x4a2c17,skin:0xd9a47e,style:'pony',glasses:1},
- {name:'Kev',role:'Intern',perk:'Caffeinated',desc:'Every boost lasts 30% longer',shirt:0xe0a21e,pants:0x4a4f58,hair:0x9a4a22,skin:0xf3d0b8,style:'spiky',lanyard:1},
- {name:'Sam',role:'IT',perk:'Firewall',desc:'Starts shielded, shakes off spins fast',shirt:0x2a9c70,pants:0x23262d,hair:0x15171c,skin:0xa5704c,style:'short',headset:1},
- {name:'Margo',role:'CEO',perk:'Corner Office',desc:'Drift charges 25% faster',shirt:0xc4283f,pants:0x2a2d36,hair:0xd5cfc2,skin:0xe4b996,style:'bob',tie:1},
- {name:'Lou',role:'Facilities',perk:'Heavy Duty',desc:'Ploughs through obstacles and walls',shirt:0x7fae16,pants:0x3a3f4a,hair:0x3a3532,skin:0x7a4a30,style:'hardhat',beard:1},
- {name:'Tess',role:'Design',perk:'Showboat',desc:'Jumps and boost pads hit 50% harder',shirt:0xe8458c,pants:0x1f2128,hair:0x2f2440,skin:0xe3bd96,style:'bun'},
- {name:'Dejevan',role:'New Hire',perk:'Smooth Talker',desc:'Shrugs off the first hit of every lap',shirt:0xff5a3c,pants:0x2a3566,hair:0x1c1410,skin:0xc98f62,style:'tousled',badge:1,watch:1,pattern:1}
+ {id:'bdog',acc:0xb9c2d0,name:'Bdog',full:'Bdog',ic:'📰',role:'Crossword Break',perk:'Lucky Streak',desc:'Better odds on the strong items',bio:'Laid-back joker who reads the paper mid-race.',shirt:0x7b8089,pants:0x4a5362,hair:0x7a5a3c,skin:0xe3b998,style:'short',glasses:1,beard:1,sig:10},
+ {id:'jordan',acc:0xff4fa0,name:'Jordan',full:'Jordan',ic:'🎉',role:'Party Host',perk:'Showboat',desc:'Jumps and boost pads hit 50% harder',bio:'Life of the office party, always on a roll.',shirt:0x2a2a30,pants:0x1f2128,hair:0x1c1410,skin:0xb98258,style:'short',beard:1,sig:11},
+ {id:'ben',acc:0xff8c1a,name:'Ben',full:'Ben',ic:'🏔️',role:'Site Foreman',perk:'Heavy Duty',desc:'Ploughs through obstacles and walls',bio:'Rugged and unbothered, sleeves permanently rolled.',shirt:0xe8832a,pants:0x2f3748,hair:0x1a1512,skin:0xe6bd9c,style:'pony',sig:null},
+ {id:'hassan',acc:0x2fd16b,name:'Hassan',full:'Hassan',ic:'✨',role:'Head of Smooth',perk:'Corner Office',desc:'Drift charges 25% faster',bio:'Sharp, stylish and never out of line on a bend.',shirt:0x1f6a3a,pants:0x1f6a3a,hair:0x1c1410,skin:0xc99770,style:'pony',sig:null},
+ {id:'evan',acc:0xe8433a,name:'Evan',full:'Evan',ic:'🏷️',role:'New Hire',perk:'Smooth Talker',desc:'The first hit of every lap only wobbles him',bio:'Overconfident new hire. The visitor badge is a feature.',shirt:0xff8a2a,pants:0xe8dcc0,hair:0xc4423a,skin:0xd9a47e,style:'short',badge:1,watch:1,pattern:1,sig:null},
+ {id:'coulton',acc:0x3fc7e8,name:'Coulton',full:'Coulton',ic:'🐋',role:'Pet Project Lead',perk:'Whale Song',desc:'Blocks one prank per race and warns of incoming shots',bio:'Brings a very small whale to every meeting.',shirt:0x8fa6bf,pants:0x39475e,hair:0x1c1a1e,skin:0xdcae88,style:'short',sig:null},
+ {id:'zero',acc:0xb04dff,name:'Zero',full:'Zero',ic:'🎮',role:'Night Shift IT',perk:'Caffeinated',desc:'Every boost lasts 30% longer',bio:'Headset on, frame rate locked, lag is a personal insult.',shirt:0xd22a2f,pants:0x17181d,hair:0x14121a,skin:0xdcae88,style:'spiky',headset:1,sig:3},
+ {id:'vessey',acc:0xa8c23a,name:'Vessey',full:'Vessey',ic:'🕶️',role:'Logistics Officer',perk:'Firewall',desc:'Starts shielded, shakes off spins fast',bio:'Fatigues, aviators and a firm grip on the schedule.',shirt:0x6b7a3a,pants:0x5e6a34,hair:0xc9b27a,skin:0xe4b996,style:'short',sig:null},
+ {id:'taylor',acc:0x9a6a3a,name:'Taylor',full:'Taylor',ic:'🌾',role:'Fleet Coordinator',perk:'Mud Tires',desc:'Slow zones slow him half as much; shoves harder',bio:'Friendly in plaid, happiest when the road gets messy.',shirt:0xb3262e,pants:0x4a6fa5,hair:0x6a4630,skin:0xe6bd9c,style:'short',sig:null},
+ {id:'yakob',acc:0xc93a6a,name:'Yakob',full:'Jacob "Yakob"',ic:'💪',role:'Senior Junior',perk:'Low Profile',desc:'Harder to hit with shots, quick off the mark, light in shoves',bio:'Smallest of the cast, biggest attitude.',shirt:0x7a1f2e,pants:0x1c1a20,hair:0x14100e,skin:0xa8744e,style:'bob',sig:null},
+ {id:'spinny',acc:0xffffff,name:'Spinny',full:'Spinny',ic:'🗿',role:'Lobby Fixture',perk:'Rock Solid',desc:'Cannot be shoved and shrugs off wall hits, but slow to wind up',bio:'A living granite statue. Spins when nobody is looking.',shirt:0x9a9a98,pants:0x8a8a88,hair:0xb8b8b6,skin:0xa6a6a4,style:'pony',sig:null},
+ {id:'alex',acc:0x4d6bff,name:'Alex',full:'Alex',ic:'🕵️',role:'Special Projects',perk:'Classified',desc:'Hidden from homing shots after using an item; sees rivals\' items',bio:'Suave commander of a project nobody has heard of.',shirt:0x1b1c22,pants:0x15161b,hair:0x1c1410,skin:0xe0b090,style:'short',sig:null},
+ {id:'michael',acc:0x7dff7a,name:'Michael',full:'Michael',ic:'⏳',role:'The Deadline',perk:'Deadline',desc:'Gains speed as the clock runs, most of all on the final lap',bio:'Spooky-cute office reaper. Your report was due yesterday.',shirt:0x2b2d36,pants:0x1b1c22,hair:0x1c1a1e,skin:0xe6d2c0,style:'short',tie:1,sig:null},
+ {id:'mason',acc:0xf0e0a0,name:'Mason',full:'Mason',ic:'👓',role:'Quiet Desk',perk:'Unsettling Calm',desc:'Drafters gain less from him; pranks wear off faster',bio:'Unnervingly calm. Retro glasses, zero visible panic.',shirt:0xf2f2ee,pants:0xcdbb96,hair:0x6a4630,skin:0xeec4a4,style:'short',glasses:1,sig:null}
 ];
+const DRV_ID=Object.fromEntries(DRIVERS.map((d,i)=>[d.id,i]));
+/* an index from presence / an older client / a corrupt value: always a valid driver (out of range falls back to driver 0) */
+const drvIdx=v=>Number.isInteger(v)&&v>=0&&v<DRIVERS.length?v:0;
 /* Chairs: stats are multipliers; mass decides shoving; ab = unique ability key (see c.js) */
 const CHAIRS=[
  {name:'Task Chair',model:'office',fab:1,desc:'Zippy and forgiving',top:0.9712,acc:1.22,turn:1.14,drift:1,mass:1,ab:'recover',abn:'Quick Recovery',abd:'Springs back to speed after a hit or wall bump.',color:0x39465e,color2:0x252c3c,back:.46,w:.9,arms:0,head:0,stripe:0},
  {name:'The Executive',model:'office',desc:'Slow to wind up, strong flat out',top:1.003,acc:0.9,turn:.9,drift:.95,mass:1.5,ab:'heavy',abn:'Heavyweight',abd:'Wins shoving matches; lighter chairs bounce off.',color:0x4a2e1c,color2:0x2f1d10,back:.64,w:1.12,arms:1,head:0,stripe:0,tuft:1},
  {name:'Ergo 9000',model:'office',fab:1,desc:'Balanced at everything',top:0.9913,acc:1,turn:1,drift:1,mass:1,ab:'lumbar',abn:'Lumbar Support',abd:'A drift cut short still pays out its boost.',color:0x5d6573,color2:0x2b3140,back:.62,w:1,arms:1,head:1,stripe:0},
- {name:'Gamer Throne',model:'office',desc:'Built to go sideways',top:0.985,acc:.92,turn:1.02,drift:1.18,mass:1,ab:'rgb',abn:'RGB Overdrive',abd:'Drift boosts last 20% longer.',color:0x17181d,color2:0x8a2c2c,back:.7,w:1,arms:1,head:0,stripe:1},
+ {name:'Redline GX',model:'office',desc:'Red, gold and RGB: built to go sideways',top:0.985,acc:.92,turn:1.02,drift:1.18,mass:1,ab:'rgb',abn:'RGB Overdrive',abd:'Drift boosts last 20% longer.',color:0xb3141c,color2:0xe0a82a,back:.7,w:1,arms:1,head:0,stripe:1,rgb:1},
  {name:'Golden Throne',model:'office',desc:'Win any Grand Prix to unlock',top:0.983,acc:1.0,turn:1.03,drift:1.08,mass:1.15,ab:'gold',abn:'Royal Gift',abd:'Starts every race holding a free item.',color:0xb8913a,color2:0x6a1a26,back:.72,w:1.1,arms:1,head:0,stripe:1,gold:1,lock:1},
  {name:'Bar Stool',model:'stool',desc:'Tiny, light and twitchy',top:0.9786,acc:1.12,turn:1.16,drift:1,mass:.7,ab:'spinmaster',abn:'Spin Master',abd:'Spin-outs are over a quarter faster.',color:0x2a2a2e,color2:0x9aa0aa,w:.8},
  {name:'Bean Bag Dolly',model:'bean',desc:'Heavy, soft and slow to turn',top:1.0,acc:.93,turn:0.88,drift:.85,mass:1.4,ab:'cushion',abn:'Cushioned',abd:'Obstacles and wall hits barely slow it, but it turns like a sofa.',color:0x56657a,color2:0x6b7b92,w:1.2},
  {name:'Exercise Ball',model:'ball',desc:'Bouncy and a little unpredictable',top:0.982,acc:1.05,turn:1.05,drift:1,mass:.9,ab:'bounce',abn:'Big Bounce',abd:'Higher jumps, bigger landing and pad boosts.',color:0x3d6b78,color2:0x2b3140,w:1},
  {name:'Recliner',model:'recliner',desc:'Relaxed. Mid speed, lazy start',top:1.010,acc:.78,turn:.88,drift:.9,mass:1.2,ab:'feetup',abn:'Feet Up',abd:'A 7 s one-hit shield about every 30 s, but 5% slower while it is up. The bar shows when it is ready.',color:0x5b3a28,color2:0x3a2418,w:1.15},
  {name:'Drafting Stool',model:'draft',desc:'Tall and slim, good top speed',top:0.977,acc:0.9,turn:.95,drift:.95,mass:.85,ab:'slip',abn:'Slipstream',abd:'Builds up to +6% speed while tucked right behind another racer (white streaks).',color:0x3b3f46,color2:0xb5bcc6,w:.85},
- {name:'Bdog',model:'bdog',desc:'A porcelain classic on casters',top:0.961,acc:1.05,turn:.95,drift:1,mass:1.1,ab:'flush',abn:'Royal Flush',abd:'Flushes a speed burst every 16 s. The burst leaves a slippery trail that wears off in 3 s.',color:0xeeeeea,color2:0xc9c9c2,w:1.05},
- {name:'Jordan',model:'jordan',desc:'The life of the office party: a drinks trolley',top:0.9918,acc:.98,turn:.92,drift:.95,mass:1.2,ab:'openbar',abn:'Open Bar',abd:'Drops a spilled-drink puddle about every 17 s, and when an opponent hits it. Puddles last 5 s.',color:0x7a2a35,color2:0x3a3f46,w:1.1},
+ {name:'The Porcelain Throne',model:'bdog',desc:'A porcelain classic on casters',top:0.961,acc:1.05,turn:.95,drift:1,mass:1.1,ab:'flush',abn:'Royal Flush',abd:'Flushes a speed burst every 16 s. The burst leaves a slippery trail that wears off in 3 s.',color:0xeeeeea,color2:0xc9c9c2,w:1.05},
+ {name:'The Open Bar',model:'jordan',desc:'The life of the office party: a drinks trolley',top:0.9918,acc:.98,turn:.92,drift:.95,mass:1.2,ab:'openbar',abn:'Open Bar',abd:'Drops a spilled-drink puddle about every 17 s, and when an opponent hits it. Puddles last 5 s.',color:0x7a2a35,color2:0x3a3f46,w:1.1},
  {name:"Captain's Chair",model:'captain',desc:'Weathered oak, brass and a little ship\'s wheel',top:0.9888,acc:.95,turn:.9,drift:1,mass:1.3,ab:'broadside',abn:'Broadside',abd:'Fires a cannonball ahead every 18 s (a smoke puff warns first) or on a full drift.',color:0x4a3220,color2:0xb08a3a,w:1.1},
  {name:'Shopping Trolley',model:'trolley',desc:'Two baskets, wobbly wheels',top:0.9975,acc:.95,turn:.9,drift:.9,mass:1.1,ab:'dual',abn:'Two Baskets',abd:'Carries two items at once.',color:0x9a2f2a,color2:0xb5bcc6,w:1.1},
  {name:'Barber Chair',model:'barber',desc:'Plush, heavy and hydraulic',top:0.9954,acc:.95,turn:.95,drift:.95,mass:1.3,ab:'pump',abn:'Hydraulic Pump',abd:'Higher jumps and a small stomp shockwave after a big jump.',color:0x6e1e26,color2:0xb5bcc6,w:1.15},
  {name:'Lawn Chair',model:'lawn',desc:'Folding, floaty, and tied to balloons',top:0.991,acc:1.1,turn:1.1,drift:.95,mass:.6,ab:'float',abn:'Balloon Lift',abd:'Long, floaty glides off ramps.',color:0x4f7a5a,color2:0xe6e2d6,w:1}
 ];
+DRIVERS.forEach((d,i)=>{if(d.sig!=null&&CHAIRS[d.sig])CHAIRS[d.sig].sigFor=i});/* signature chair: cosmetic only */
 const AIC=CHAIRS.map((c,i)=>i).filter(i=>!CHAIRS[i].lock);
 const TRACKS=[
  {"name":"Cubicle Circuit",

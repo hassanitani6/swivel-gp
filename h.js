@@ -63,24 +63,9 @@ Bld.prototype.geo=function(){if(!this.i.length)return null;const g=new T.BufferG
   g.boundingSphere=new T.Sphere(V3(0,.15,.15),1.25);g.boundingBox=new T.Box3(V3(-1,-1,-1),V3(1,1.4,1.4));return g};
 
 /* ---------- the cast: original designs (colours, build, outfit, hair, face) ---------- */
-CAST.STY={
- Dana:{H:.98,sw:.95,hw:1,bust:.6,hs:1,jaw:.26,top:'shirt',topC:0x2f6be0,top2:0xfff4de,sleeve:'long',pants:0x2b2c3f,shoe:0x8a1f33,sole:0xe9dcc4,hair:0x4a2a1c,hairS:'pony',glasses:0xe0353f,
-   pens:1,scrunch:0xffc93a,eyes:[.026,.033],iris:0x3b2416,brow:[.004,.08],mouth:0,lid:.12,sig:'glasses',pupY:.002},
- Kev:{H:1.03,sw:.93,hw:.92,hs:1.02,jaw:.24,top:'polo',topC:0xffbf2e,top2:0xffd970,sleeve:'short',pants:0xb8a27a,shorts:1,sock:0xfffaf0,shoe:0xff4a3d,sole:0xfff4de,hair:0xe8662a,hairS:'spiky',lanyard:0x3a7bff,
-   freck:1,eyes:[.029,.038],iris:0x2b5a2e,brow:[-.004,-.1],mouth:1,lid:0,sig:'hype',blush:1},
- Sam:{H:1,sw:1.02,hw:1,hs:1,jaw:.2,top:'hoodie',topC:0x2fae7d,top2:0x24855f,sleeve:'long',pants:0x2c3658,shoe:0x24242c,sole:0x7dffd9,hair:0x221a1c,hairS:'short',headset:0x23d5c2,
-   eyes:[.026,.03],iris:0x1e1410,brow:[0,.02],mouth:4,lid:.34,sig:'headset'},
- Margo:{H:1,sw:1.12,hw:.98,bust:.5,hs:.98,jaw:.3,top:'blazer',topC:0xc4283f,top2:0xfff4de,sleeve:'long',pants:0x1f2030,shoe:0x1a1a22,sole:0x9a1a2a,heel:1,hair:0xd9d6e6,hairS:'bob',
-   brooch:0xffc93a,eyes:[.025,.029],iris:0x2c4a70,brow:[.008,.2],mouth:4,lid:.36,sig:'power',lips:0xb8323f},
- Lou:{H:1.02,sw:1.16,hw:1.08,belly:1,hs:1.04,jaw:.08,top:'work',topC:0x2d3a73,top2:0x2d3a73,sleeve:'short',vest:0xc8f52a,pants:0x6b6046,shoe:0x6b3d1e,sole:0x2a211c,gloves:0xd9a560,hair:0x4a2c1a,hairS:'hardhat',hat:0xffc21a,beard:0x2e1e18,
-   eyes:[.024,.03],iris:0x2a1a10,brow:[.006,0],mouth:0,lid:.18,sig:'thumbs'},
- Tess:{H:.98,sw:1.04,hw:1,bust:.55,hs:1,jaw:.27,top:'bomber',topC:0xff4f9a,top2:0x1b1a2e,sleeve:'long',sleeveC:0xff4f9a,cuff:0x1b1a2e,pants:0x17161f,wide:1,shoe:0xfff4de,sole:0xff4f9a,hair:0x6a2c8e,hairS:'bun',
-   hoops:0xffc93a,eyes:[.028,.035],iris:0x3a1a4a,brow:[.004,.12],mouth:0,lid:.2,sig:'frame',lips:0xc23a6a},
- Dejevan:{H:1.01,sw:1.04,hw:1,hs:1.02,jaw:.2,top:'print',topC:0xffffff,top2:0xfff4de,sleeve:'short',pants:0x6f9ed8,shoe:0xfff4de,sole:0x2a3566,hair:0x2a1a14,hairS:'tousled',badge:1,watch:0xffc93a,
-   eyes:[.028,.036],iris:0x2a1a10,brow:[.004,-.06],mouth:1,lid:.05,sig:'guns'}
-};
+CAST.STY={};/* 0.12.0-cast: the old seven designs were removed with the old roster; the code-built fallback for the new cast derives its look from the DRIVERS palette fields (shirt, pants, hair, skin, style, accessories) */
 CAST.sty=function(dr){const s=this.STY[dr.name];if(s)return s;
-  return{H:1,sw:1,hw:1,hs:1,jaw:.22,top:'shirt',topC:dr.shirt||0x4a6fa5,top2:0xfff4de,sleeve:'short',pants:dr.pants||0x2b3140,shoe:0x222228,sole:0xfff4de,hair:dr.hair||0x2a1a14,hairS:{pony:'pony',spiky:'spiky',bob:'bob',bun:'bun',hardhat:'hardhat',tousled:'tousled'}[dr.style]||'short',eyes:[.027,.034],iris:0x2a1a10,brow:[0,0],mouth:0,lid:.1,sig:'guns'}};
+  return{H:1,sw:1,hw:1,hs:1,jaw:.22,top:'shirt',topC:dr.shirt||0x4a6fa5,top2:0xfff4de,sleeve:'short',pants:dr.pants||0x2b3140,shoe:0x222228,sole:0xfff4de,hair:dr.hair||0x2a1a14,hairS:{pony:'pony',spiky:'spiky',bob:'bob',bun:'bun',hardhat:'hardhat',tousled:'tousled'}[dr.style]||'short',eyes:[.027,.034],iris:0x2a1a10,brow:[0,0],mouth:0,lid:.1,sig:'guns',glasses:dr.glasses?0x23232b:0,beard:dr.beard?(dr.hair||0x2a1a14):0,headset:dr.headset?0x23d5c2:0,badge:dr.badge?1:0,watch:dr.watch?0xffc93a:0,tie:0,scrunch:dr.acc||0xe0527a}};
 
 /* rig: [name, parent, x, y, z] (identity rotations at bind) */
 function rigDef(s){const H=s.H,sw=s.sw,hw=s.hw,L=[['hips',null,0,0,0],['spine','hips',0,.09*H,0],['chest','spine',0,.11*H,0],['neck','chest',0,.17*H,-.008],['head','neck',0,.075*H,.008]];
