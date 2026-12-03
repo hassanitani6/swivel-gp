@@ -24,14 +24,15 @@ let _wbT=null,_inkT=null;
 function wbTex(){if(_wbT)return _wbT;_wbT=ctex(256,128,(g,w,h)=>{g.fillStyle='#f6f7f4';g.fillRect(0,0,w,h);g.strokeStyle='#2a3b66';g.lineWidth=5;g.font='700 26px Rubik,sans-serif';g.fillStyle='#2a3b66';g.fillText('Q4 SYNERGY',14,38);g.lineWidth=3;g.beginPath();g.moveTo(14,56);g.lineTo(110,56);g.moveTo(14,70);g.lineTo(80,70);g.stroke();
   g.strokeStyle='#c9463a';g.strokeRect(130,52,100,56);g.beginPath();g.moveTo(130,108);g.lineTo(230,52);g.stroke();g.fillStyle='#2f7f4f';g.beginPath();g.arc(40,100,12,0,7);g.fill()});_wbT.keep=true;_wbT.wrapS=_wbT.wrapT=THREE.ClampToEdgeWrapping;return _wbT}
 function inkTex(){if(_inkT)return _inkT;_inkT=ctex(64,64,(g)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(18,16,28,.95)');gr.addColorStop(.55,'rgba(26,22,38,.7)');gr.addColorStop(1,'rgba(26,22,38,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});_inkT.keep=true;_inkT.wrapS=_inkT.wrapT=THREE.ClampToEdgeWrapping;return _inkT}
-function spawnWall(fi,lat,owner){if(!TR)return;const half=TR.hw*.5,c=clamp(+lat||0,-TR.hw+half,TR.hw-half),a=trackAt(fi,c);if(walls.length>=5){const o=walls.shift();scene.remove(o.m)}
+/*HIT*/function wallFree(idx,c,half){/* widest gap (m, for a kart centre) left across the road by the live boards near idx plus a new one at lateral c; need >= 3 */const N=TR.N,lim=TR.hw-.5,iv=[[c-half-.15-KR,c+half+.15+KR]];for(const w of walls){let d=Math.abs(w.idx-idx);if(d>N/2)d=N-d;if(d*TR.sp<9)iv.push([w.lat-w.half-.15-KR,w.lat+w.half+.15+KR])}iv.sort((p,q)=>p[0]-q[0]);let best=0,cur=-lim;for(const v of iv){if(v[0]>cur)best=Math.max(best,Math.min(v[0],lim)-cur);cur=Math.max(cur,v[1])}best=Math.max(best,lim-cur);return best}
+function spawnWall(fi,lat,owner){if(!TR)return;const half=TR.hw*.5;let c=clamp(+lat||0,-TR.hw+half,TR.hw-half);/*HIT: the new board must leave a lane: try the other side, then shift back along the road, else do not place it*/let ok=wallFree(fi,c,half)>=1.5;if(!ok&&wallFree(fi,-c,half)>=1.5){c=-c;ok=true}for(let s=1;!ok&&s<=3;s++){const f2=((fi-s*7)%TR.N+TR.N)%TR.N;if(wallFree(f2,c,half)>=1.5){fi=f2;ok=true}}if(!ok)return;const a=trackAt(fi,c);if(walls.length>=5){const o=walls.shift();scene.remove(o.m)}
   const g=new THREE.Group(),len=half*2;add(g,gBox(len+.3,1.9,.2),M(0x4a5060),0,1.45,0);
   const f=new THREE.Mesh(new THREE.PlaneGeometry(len,1.6),new THREE.MeshBasicMaterial({map:wbTex()}));f.position.set(0,1.45,.11);g.add(f);const b=f.clone();b.position.z=-.11;b.rotation.y=Math.PI;g.add(b);
   for(const s of[-1,1])add(g,gCyl(.09,.09,.55,8),M(0x2b3140),s*(half-.3),.28,0);
   g.position.set(a.x,a.h,a.z);g.rotation.y=Math.atan2(-a.nz,a.nx);scene.add(g);walls.push({m:g,h:a.h,x:a.x,z:a.z,tx:a.tx,tz:a.tz,nx:a.nx,nz:a.nz,half,life:9,idx:a.i,lat:c,owner,cd:{}})}
 function spawnCloud(fi,lat,owner){if(!TR)return;const R=clamp(TR.hw*.55,3.6,4.4),c=clamp(+lat||0,-TR.hw*.3,TR.hw*.3),a=trackAt(fi,c);if(clouds.length>=3){const o=clouds.shift();scene.remove(o.m)}
-  const g=new THREE.Group(),tex=inkTex(),sp=[];for(let i=0;i<8;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,opacity:.85}));const r=Math.random()*R*.8,an=Math.random()*6.28;m.position.set(Math.cos(an)*r,1.1+Math.random()*2,Math.sin(an)*r);const s=R*(.9+Math.random()*.7);m.scale.set(s,s*.8,1);g.add(m);sp.push({m,ph:Math.random()*6,y:m.position.y})}
-  g.position.set(a.x,a.h,a.z);scene.add(g);clouds.push({m:g,h:a.h,sp,x:a.x,z:a.z,R,life:7,seen:{},idx:a.i,lat:c,owner})}
+  const g=new THREE.Group(),tex=inkTex(),sp=[];for(let i=0;i<8;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,opacity:.85}));const r=Math.random()*R*.45,an=Math.random()*6.28;m.position.set(Math.cos(an)*r,1.1+Math.random()*2,Math.sin(an)*r);const s=R*(1+Math.random()*.3);/*HIT: visible blob radius is about .85 R = the hit radius*/m.scale.set(s,s*.8,1);g.add(m);sp.push({m,ph:Math.random()*6,y:m.position.y})}
+  {const rg=new THREE.Mesh(new THREE.RingGeometry(R*.85*.94,R*.85,40),new THREE.MeshBasicMaterial({color:0x8a7fb0,transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide}));rg.rotation.x=-Math.PI/2;rg.position.y=.14;g.add(rg)}g.position.set(a.x,a.h,a.z);scene.add(g);clouds.push({m:g,h:a.h,sp,x:a.x,z:a.z,R,life:7,seen:{},idx:a.i,lat:c,owner})}
 function spawnRun(fi,lat,owner){if(!TR)return;lat=clamp(+lat||0,-TR.hw+2,TR.hw-2);for(let j=0;j<3;j++){const a=trackAt(fi+(11+j*8)/TR.sp,lat);if(tpads.length>=9){const o=tpads.shift();scene.remove(o.m)}
     const g=new THREE.Group(),pl=new THREE.Mesh(new THREE.PlaneGeometry(3,4.6),new THREE.MeshBasicMaterial({map:TR.padTex,transparent:true}));pl.rotation.x=-Math.PI/2;g.add(pl);
     const ring=new THREE.Mesh(new THREE.RingGeometry(1.9,2.25,24),new THREE.MeshBasicMaterial({color:0x6fe8ff,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;g.add(ring);
@@ -40,23 +41,23 @@ function killObj(list,o){const i=list.indexOf(o);if(i>=0)list.splice(i,1);scene.
 /* per-frame world upkeep + collisions; only karts this client controls are affected (victim decides) */
 function itemWorldTick(dt){
   for(let i=walls.length-1;i>=0;i--){const w=walls[i];w.life-=dt;if(w.life<=0){killObj(walls,w);continue}if(w.life<1)w.m.visible=Math.floor(w.life*14)%2===0;
-    for(const k of karts){if(k.gone||k.ctl==='remote'||k.y-w.h>1.4||k.y-w.h<-2)continue;const dx=k.x-w.x,dz=k.z-w.z,d=dx*w.tx+dz*w.tz,e=dx*w.nx+dz*w.nz;if(Math.abs(e)>w.half+.7||Math.abs(d)>1.5)continue;
-      if(k.star>0||k.auto>0){burst(w.x,1.2,w.z,18,[0xffffff,0xc9d1e4,0x2a3b66],12);if(AC&&k.view)sfx.hit();killObj(walls,w);break}
-      const sg=d>=0?1:-1;k.x+=w.tx*(sg*1.5-d);k.z+=w.tz*(sg*1.5-d);const vT=k.vx*w.tx+k.vz*w.tz;if(vT*sg<0){k.vx-=w.tx*vT*1.1;k.vz-=w.tz*vT*1.1;k.vx*=.62;k.vz*=.62}
-      if(!w.cd[k.slot]||raceT-w.cd[k.slot]>.7){w.cd[k.slot]=raceT;ks(k,'bump');if(k.view){k.view.shake=.3;say(k,'Whiteboard!')}}}}
+    for(const k of karts){if(k.gone||k.ctl==='remote')continue;const dx=k.x-w.x,dz=k.z-w.z,d=dx*w.tx+dz*w.tz;if(!HIT.wall(w,k.x,k.z,k.y-w.h))continue;/*HIT: the drawn board (thickness .2) swept by the kart radius*/
+      /*HIT: the first kart to touch a board smashes it (it is gone for every client); a star / auto kart plows through; the board is removed, so no kart can be left wedged against it*/
+      burst(HIT.cx,w.h+HIT.cy,HIT.cz,18,[0xffffff,0xc9d1e4,0x2a3b66],12);if(AC&&k.view)sfx.hit();if(!(k.star>0||k.auto>0)){const vT=k.vx*w.tx+k.vz*w.tz;k.vx*=.62;k.vz*=.62;ks(k,'bump');if(k.view){k.view.shake=.3;say(k,'Whiteboard smashed!')}}
+      netEv(k,'wallx',[w.idx,Math.round(w.lat*10)/10]);killObj(walls,w);break}}
   for(let i=clouds.length-1;i>=0;i--){const c=clouds[i];c.life-=dt;if(c.life<=0){killObj(clouds,c);continue}const f=clamp(c.life/1.2,0,1);for(const s of c.sp){s.m.material.opacity=.85*f;s.m.position.y=s.y+Math.sin(raceT*1.3+s.ph)*.2}
-    for(const k of karts){if(k.gone||k.ctl==='remote'||k.finished||k.y-c.h>2.2||k.y-c.h<-2||(c.seen[k.slot]&&!(k.inkT>0)))continue;const dx=k.x-c.x,dz=k.z-c.z;if(dx*dx+dz*dz<c.R*c.R*.8){if(!c.seen[k.slot]){c.seen[k.slot]=1;applyFx(k,'ink',c.owner)}else if(k.inkT>0)k.inkT=Math.max(k.inkT,1.4)}}}
+    for(const k of karts){if(k.gone||k.ctl==='remote'||k.finished||k.y-c.h>2.2||k.y-c.h<-2||(c.seen[k.slot]&&!(k.inkT>0)))continue;if(HIT.cloud(c,k.x,k.z,k.y-c.h)){/*HIT: the visible cloud ring*/if(!c.seen[k.slot]){c.seen[k.slot]=1;applyFx(k,'ink',c.owner)}else if(k.inkT>0)k.inkT=Math.max(k.inkT,1.4)}}}
   for(let i=tpads.length-1;i>=0;i--){const p=tpads[i];p.life-=dt;if(p.life<=0){killObj(tpads,p);continue}p.ring.material.opacity=p.life<2?(Math.floor(p.life*8)%2?.85:.15):.85;
-    for(const k of karts){if(k.gone||k.ctl==='remote'||!k.grounded||p.seen[k.slot])continue;const dx=k.x-p.x,dz=k.z-p.z;if(dx*dx+dz*dz<7.5&&Math.abs(k.y-p.h)<2.5){p.seen[k.slot]=1;k.boost=Math.max(k.boost,.8*k.st.boostMul*k.st.show*k.st.padK);ks(k,'pad')}}}
+    for(const k of karts){if(k.gone||k.ctl==='remote'||!k.grounded||p.seen[k.slot])continue;if(HIT.tpad(p,k.x,k.z,k.y-p.h)){p.seen[k.slot]=1;k.boost=Math.max(k.boost,.8*k.st.boostMul*k.st.show*k.st.padK);ks(k,'pad')}}}
 }
 
 /* ---------- per-kart item timers (shredder, turret, promotion, input lag) ---------- */
-function shredTick(k,dt){if(!(k.shred>0))return;k.shred-=dt;let got=0;
-  for(let i=projs.length-1;i>=0;i--){const p=projs[i];if(p.owner===k)continue;const dx=p.x-k.x,dz=p.z-k.z;if(dx*dx+dz*dz<36){burst(p.x,1,p.z,10,[0xf2f0ea,0xe2452f,0xffffff],9);scene.remove(p.m);projs.splice(i,1);got++}}
-  for(let i=puddles.length-1;i>=0;i--){const p=puddles[i],dx=p.x-k.x,dz=p.z-k.z;if(dx*dx+dz*dz<25){burst(p.x,.5,p.z,6,[0xf2f0ea,0x9aa0aa],6);scene.remove(p.m);puddles.splice(i,1);got++}}
-  for(let i=walls.length-1;i>=0;i--){const w=walls[i],dx=w.x-k.x,dz=w.z-k.z;if(dx*dx+dz*dz<36){burst(w.x,1.2,w.z,14,[0xffffff,0xc9d1e4],10);killObj(walls,w);got++}}
-  for(let i=clouds.length-1;i>=0;i--){const c=clouds[i],dx=c.x-k.x,dz=c.z-k.z,r=c.R+1.5;if(dx*dx+dz*dz<r*r){c.life=Math.min(c.life,.5);got++}}
-  if(got){k.boost=Math.max(k.boost,.35*k.st.boostMul);if(AC&&k.view)tone(900,.1,'square',.06,.5);if(k.view)say(k,'Shredded!')}
+function shredTick(k,dt,rem){if(!(k.shred>0))return;if(!rem)k.shred-=dt;let got=0;/* SGP-059: rem=true for a shredder simulated on another client: the same world objects are destroyed here too, so a shot it shredded cannot still hit a racer on this client */
+  for(let i=projs.length-1;i>=0;i--){const p=projs[i];if(p.owner===k)continue;const dx=p.x-k.x,dz=p.z-k.z;if(dx*dx+dz*dz<HIT.R.shred*HIT.R.shred){burst(p.x,1,p.z,10,[0xf2f0ea,0xe2452f,0xffffff],9);scene.remove(p.m);projs.splice(i,1);got++}}
+  for(let i=puddles.length-1;i>=0;i--){const p=puddles[i],dx=p.x-k.x,dz=p.z-k.z;if(dx*dx+dz*dz<HIT.R.shred*HIT.R.shred){burst(p.x,.5,p.z,6,[0xf2f0ea,0x9aa0aa],6);scene.remove(p.m);puddles.splice(i,1);got++}}
+  for(let i=walls.length-1;i>=0;i--){const w=walls[i],dx=w.x-k.x,dz=w.z-k.z;if(dx*dx+dz*dz<HIT.R.shred*HIT.R.shred){burst(w.x,1.2,w.z,14,[0xffffff,0xc9d1e4],10);killObj(walls,w);got++}}
+  for(let i=clouds.length-1;i>=0;i--){const c=clouds[i],dx=c.x-k.x,dz=c.z-k.z,r=HIT.R.shred;if(dx*dx+dz*dz<r*r){c.life=Math.min(c.life,.5);got++}}
+  if(got&&!rem){k.boost=Math.max(k.boost,.35*k.st.boostMul);if(AC&&k.view)tone(900,.1,'square',.06,.5);if(k.view)say(k,'Shredded!')}
   if(Math.random()<.6)spark(k.x+(Math.random()-.5)*2.4,.4+Math.random()*1.4,k.z+(Math.random()-.5)*2.4,0,2,0,[0xf2f0ea,0xe2452f,0xffd23f][Math.floor(Math.random()*3)],.45,.4);if(k.shred<=0)say(k,'Shredder off')}
 function turretStart(k){k.tur={n:3,t:.4};k.turV=3.4;netEv(k,'turret',[]);say(k,'Stapler Turret online!')}
 function turretTick(k,dt){if(!k.tur)return;const T=k.tur;T.t-=dt;if(T.t>0)return;T.t=1.0;T.n--;
@@ -119,11 +120,12 @@ function aiAvoid(k){const N=TR.N,lat0=k.latC,me=k.mi;let best=null,bd=1e9;
   for(const p of puddles)chk(p.idx,p.lat,1.7);for(const w of walls)chk(w.idx,w.lat,w.half);for(const c of clouds)chk(c.idx,c.lat,c.R*.8);
   if(!best)return null;const side=best.lat>lat0?-1:best.lat<lat0?1:(Math.random()<.5?-1:1),t=best.lat+side*(best.wid+2.1);return clamp(t,-(TR.hw-1.8),TR.hw-1.8)}
 /* mild catch-up for CPU racers relative to the human leader (never more than +-5%, eased off near the finish so a win is never snatched) */
-function rubber(k,lead){const N=TR.N;let c=clamp((lead-k.prog)/N*.5,-.05,.05);if(c>0&&lead>(RC.laps+1)*N-N*.12)c*=.35;return c}
+function rubber(k,lead){const N=TR.N,rb=(RC.cls!=null&&CLASSES[RC.cls]&&CLASSES[RC.cls].rb)||.05;/* SGP-038: catch-up strength per class (a.js CLASSES.rb), same slope as before at .05 */let c=clamp((lead-k.prog)/N*rb*10,-rb,rb);if(c>0&&lead>(RC.laps+1)*N-N*.12)c*=.35;return c}
 function fKart(k,dt){shredTick(k,dt);turretTick(k,dt);promoTick(k,dt);if(k.clockOwn>0)k.clockOwn-=dt;if(k.turV>0)k.turV-=dt}
 /* visual cues for the item system (shredder blades, turret, slipstream streaks, promotion beam, Royal Flush bubbles) */
 function itemVisuals(k,dt,fx,fz,lx,lz){const m=k.mesh;
   if(k.shred>0){if(!k.shrM){const g=new THREE.Group();for(let i=0;i<6;i++){const b=new THREE.Mesh(gBox(1.15,.14,.3),MB(0xf4f6fa));const a=i/6*6.283;b.position.set(Math.cos(a)*1.5,.75,Math.sin(a)*1.5);b.rotation.y=-a;g.add(b)}m.add(g);k.shrM=g}k.shrM.visible=true;k.shrM.rotation.y+=dt*16}else if(k.shrM)k.shrM.visible=false;
+  if(k.shred>0){if(!k.shrR||k.shrR.parent!==scene){k.shrR=new THREE.Mesh(new THREE.RingGeometry(HIT.R.shred*.95,HIT.R.shred,48),new THREE.MeshBasicMaterial({color:0xf4f6fa,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));k.shrR.rotation.x=-Math.PI/2;k.shrR.renderOrder=37;scene.add(k.shrR)}k.shrR.visible=true;k.shrR.position.set(k.x,(k.gH||0)+.13,k.z)}else if(k.shrR)k.shrR.visible=false;/*HIT: ring = the shredder's reach*/
   if(k.turV>0){if(!k.turM){const g=new THREE.Group();add(g,gBox(.55,.3,.5),M(0xc9463a),0,0,0);add(g,gCyl(.09,.09,.9,8),MP(0xcccccc,90),0,.1,.5).rotation.x=Math.PI/2;add(g,gBox(.5,.08,.1),MP(0xcccccc,90),0,.2,.2);g.position.set(0,2.0,-.35);m.add(g);k.turM=g}k.turM.visible=true;k.turM.rotation.y=Math.sin(raceT*3+k.slot)*.35}else if(k.turM)k.turM.visible=false;
   if(k.slipOn&&Math.random()<.7)spark(k.x-fx*1.3+lx*(Math.random()-.5)*1.6,.5+Math.random()*.9,k.z-fz*1.3+lz*(Math.random()-.5)*1.6,-fx*10,0,-fz*10,0xffffff,.22,.35);
   if(k.flushT>0&&Math.random()<.8)spark(k.x-fx*1.2+(Math.random()-.5),.5+Math.random(),k.z-fz*1.2+(Math.random()-.5),0,1.5,0,0x9fd8ff,.5,.55);
@@ -140,16 +142,17 @@ function itemVisuals(k,dt,fx,fz,lx,lz){const m=k.mesh;
  const dims=v=>({W:v.el.clientWidth||innerWidth,H:v.el.clientHeight||innerHeight});
  function spawnPop(v,spec){const {W,H}=dims(v);v.pops=v.pops||[];const T=TXT[Math.floor(Math.random()*TXT.length)],d=el('div','pop'),tb=el('div','pt'),x=el('button','px','x'),bd=el('div','pb');x.setAttribute('aria-label','Close');
   tb.append(el('span','',T[0].length>22?'System Alert':T[0].slice(0,18)),x);bd.append(el('i','','!'),el('p','',T[0]),el('u','',T[1]));d.append(tb,bd);
-  const w=Math.min(W-10,Math.max(150,Math.min(700,W*rnd(.78,1),(H-62)/.68))),hEst=w*.7;d.style.width=w+'px';d.style.maxWidth='96%';bd.style.fontSize=Math.round(clamp(w/15,10,26))+'px';tb.style.fontSize=Math.round(clamp(w/20,10,18))+'px';bd.style.minHeight=Math.round(w*.58)+'px';
+  const w=Math.min(W-10,Math.max(150,Math.min(700,W*((W<520&&H>=420)?rnd(.58,.7):rnd(.3,.38)),(H-62)*rnd(.46,.56)/.7))),hEst=w*.7;d.style.width=w+'px';d.style.maxWidth='96%';bd.style.fontSize=Math.round(clamp(w/15,10,26))+'px';tb.style.fontSize=Math.round(clamp(w/20,10,18))+'px';bd.style.minHeight=Math.round(w*.58)+'px';
   x.style.minWidth=x.style.minHeight=Math.round(clamp(w/9,30,44))+'px';d.style.animation='ptPop .14s ease-out both';
-  const place=()=>{d.style.left=clamp((W-w)/2+rnd(-.22,.22)*W,3,Math.max(3,W-w-3))+'px';d.style.top=clamp(H*.1+rnd(0,.28)*H,34,Math.max(34,H-hEst-70))+'px'};place();
+  /* SGP-052: pop-ups are spread over the view with a low-discrepancy sequence (spec.i) so the virus reliably covers the middle; a dodging window re-places itself at random */
+  const place=rand=>{const fr=q=>q-Math.floor(q),sq=!rand&&spec.i!=null,fx=sq?fr(.5+spec.i*.7548776662):Math.random(),fy=sq?fr(.5+spec.i*.569840291):Math.random(),mL=Math.max(3,W-w-3),mT=Math.max(34,H-hEst-70);d.style.left=clamp(3+fx*(mL-3)+rnd(-.03,.03)*W,3,mL)+'px';d.style.top=clamp(34+fy*(mT-34)+rnd(-.02,.02)*H,34,mT)+'px'};place();
   const p={el:d,t:Math.max(.6,(v.popEnd||raceT+4.8)-raceT),dodge:!!spec.dodge,resp:!!spec.resp};
-  const close=ev=>{ev.preventDefault();ev.stopPropagation();if(p.dodge){p.dodge=false;place();d.style.animation='none';void d.offsetWidth;d.style.animation='ptPop .14s ease-out both';blip(500,.06);return}
+  const close=ev=>{ev.preventDefault();ev.stopPropagation();if(p.dodge){p.dodge=false;place(true);d.style.animation='none';void d.offsetWidth;d.style.animation='ptPop .14s ease-out both';blip(500,.06);return}
    closePopEl(v,p);blip(780,.05);if(p.resp&&!spec.again&&raceT<(v.popEnd||0)-.8){v.popQ=v.popQ||[];v.popQ.push({at:(v.popT||0)+.35,again:true})}};
   x.onclick=close;x.ontouchend=close;d.onpointerdown=ev=>ev.stopPropagation();
   v.pops.push(p);v.el.append(d);v.shake=Math.max(v.shake||0,.28);blip(220+Math.random()*320,.07,.045)}
- function virus(v){if(v.pops)for(const p of v.pops)p.el.remove();v.pops=[];const {W,H}=dims(v),n=(W<520&&H>=420)?8:13;v.popEnd=raceT+4.8;v.popT=0;v.popQ=[];
-  for(let i=0;i<n;i++)v.popQ.push({at:i*.12,dodge:i===2||i===6,resp:i===1||i===4||i===9});v.kart.popSlow=Math.max(v.kart.popSlow||0,4);viewSay(v,'POP-UPS! Close them (X, tap or item key)')}
+ function virus(v){if(v.pops)for(const p of v.pops)p.el.remove();v.pops=[];const {W,H}=dims(v),n=(W<520&&H>=420)?4:4;v.popEnd=raceT+4.8;v.popT=0;v.popQ=[];
+  for(let i=0;i<n;i++)v.popQ.push({at:i*.1,i,dodge:i===2||i===6,resp:i===1||i===4||i===9});v.kart.popSlow=Math.max(v.kart.popSlow||0,4);viewSay(v,'POP-UPS! Close them (X, tap or item key)')}
  function notes(v){const {W,H}=dims(v);v.notes=v.notes||[];const n=W<520?13:17,cols=['#f4dc5a','#f2d13f','#f7e77a','#ffb3c7','#9ce3a5'],tx=['Call Gary','TPS report','Buy milk','Fix printer','Pass code: 1234','Q4!!','Ask HR','Lunch?','URGENT','See me'];
   for(let i=0;i<n;i++){const d=el('div','note2'),sz=Math.round(clamp(W*rnd(.15,.22),64,140));d.style.width=d.style.height=sz+'px';d.style.fontSize=Math.round(sz/6.5)+'px';d.style.padding='8%';
    d.style.left=clamp(W*(.5+rnd(-.5,.5)*(i<n/2?.7:1))-sz/2,2,W-sz-2)+'px';d.style.top=clamp(H*rnd(.08,.72),30,H-sz-40)+'px';d.style.background=cols[i%cols.length];d.style.transform='rotate('+rnd(-17,17)+'deg)';d.textContent=tx[i%tx.length];d.style.pointerEvents='auto';

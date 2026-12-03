@@ -53,7 +53,7 @@ TUT.tick=(dt)=>{const k=PF.me();if(!k||TUT.i<0||TUT.i>=TUT.steps.length)return;c
 const ATT={on:false,last:performance.now(),idle:25000,n:0};
 ATT.touch=()=>{ATT.last=performance.now();if(ATT.on)ATT.stop()};
 ['keydown','pointerdown','touchstart','mousemove','wheel'].forEach(e=>addEventListener(e,ATT.touch,true));
-ATT.start=()=>{if(ATT.on||state!=='menu'||UI.cur!=='title'||GFX.pending)return;const open=TRACKS.map((t,i)=>i).filter(i=>PF.has('track',i)),tr=open[ATT.n%open.length],th=TRACKS[tr].theme;
+ATT.start=()=>{if(ATT.on||state!=='menu'||UI.cur!=='title'||GFX.pending||window.__sim||window.__fast)return;/* test harnesses set __sim/__fast; without this guard attract mode could take over a stepped soak race that was waiting for assets (the 1-in-200 'unfinished, state menu' stall) */const open=TRACKS.map((t,i)=>i).filter(i=>PF.has('track',i)),tr=open[ATT.n%open.length],th=TRACKS[tr].theme;
  if(!GFX.ready(th)){try{GFX.load(th)}catch(e){}return}ATT.n++;const ids=AIC.slice(),pair=[];for(let i=0;i<6;i++)pair.push([(i*2+ATT.n)%DRIVERS.length,ids[(i*3+ATT.n)%ids.length]]);ATT.on=true;
  startRace({mode:'vs',track:tr,cls:1,laps:2,fixed:pair,attract:true})};
 (function(){const _sp=startRace0;startRace0=function(rc){_sp.apply(this,arguments);if(rc.attract){if(!ATT.on){toMenu('title');return}addView(karts[0]);layoutViews();document.body.classList.add('att');window.__auto=1;$('ghud').classList.add('hide');$('touch').classList.add('hide');$('ui').classList.remove('hide');onResize();playMusic('menu')}}})();

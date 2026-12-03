@@ -1,6 +1,6 @@
 # Swivel GP
 
-Office chair racing in the browser: Grand Prix, Quick Race, Time Trial, 2-player split-screen and online rooms (up to 6).
+Office chair racing in the browser: Grand Prix, Quick Race, Time Trial, 2-player split-screen and online rooms (up to 8).
 
 ## Put it online with GitHub Pages
 1. Create a public repository and upload every file in this folder to it (keep them at the top level).

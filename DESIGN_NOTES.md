@@ -18,7 +18,7 @@ Research was a short read of public material (skimmed, not exhaustive). Where a 
 Shredder, Toner Cloud, Whiteboard Wall, Overtime Clock, Coffee Run, Stapler Turret, Lucky Promotion, Elevator Music. Online: each is a validated `netEv` kind; victims decide; world objects are re-spawned from the event numbers on every client with fixed lifetimes and counts (walls 5, clouds 3, pads 9, projectiles 40).
 
 ## Not done / limits
-AI-vs-AI results cannot predict human balance (humans drift better, dodge better, and use items less evenly). Shredder is applied on the shredder's own client, so in online games a shot it destroys can still reach a racer simulated on another client.
+AI-vs-AI results cannot predict human balance (humans drift better, dodge better, and use items less evenly). Shredder (fixed in 0.13.0-beta): every client also runs the shredder's destruction for a remote shredder (`shredTick(k,dt,true)`), so the victim's own client no longer takes a shot the shredder destroyed; the only window left is the network delay of the `shred` event (about 0.1 s).
 
 
 ## M2 mechanics (0.10.0-m2)
@@ -43,7 +43,7 @@ All perks are decided by the kart that is affected (the victim's own client, lik
 | Hassan | Corner Office | drift charges 25% faster |
 | Evan | Smooth Talker | the first hit or prank of each lap is ignored (a shield is used first); at least 32 s apart; a shrugged hit still costs a 28% speed wobble |
 | Coulton | Whale Song | blocks one prank per race (after a shield); the incoming-shot warning appears 5.6 s ahead instead of 3.2 s |
-| Zero | Caffeinated | every boost lasts 30% longer |
+| Zero | Caffeinated | every boost lasts 20% longer (was 30%: Zero finished 3.01 vs mean 3.51 in the 600-race gate sample) |
 | Vessey | Firewall | starts with a 7 s shield; spin-outs 20% shorter |
 | Taylor | Mud Tires | slow zones (mud, wet cement) cost half the top speed; mass x1.25 so he wins shoves |
 | Yakob | Low Profile | acceleration x1.10, mass x0.85, projectile hit radius 1.55 m instead of 1.9 m |
@@ -70,3 +70,80 @@ Balance (all-AI, 750 races across Intern, Manager, Executive, random 6-of-14 fie
 | Alex | 3.73 | +0.23 | 5.3% |
 | Ben | 3.80 | +0.30 | 4.5% |
 Every driver is within +-0.30 of the mean (limit 0.45) and wins 4.5 to 9.6% of races. Sampling noise is about +-0.1. Human balance is unknown.
+
+## Track mechanics (0.13.0-beta)
+All of it hangs off ext.js (simKart and updateCam are wrapped, so c.js is untouched) and the per-track TRK_DATA table; art lives in m2.js (m4Build).
+- Bounce pad: grounded kart inside a 2.5 m disc and within 2.5 m of the road height gets vy 14 (times the chair's jump, capped 1.12) once per 0.9 s. Drift charge is dropped.
+- Cannon: entering the mouth (3 samples, 2.5 s lockout) starts a guided flight along the road centre line from index i0 to i1 in T seconds with a parabolic arc; the lateral offset eases to the landing lane. On landing the kart gets the constant speed vx (31) along the road. Walls are not involved while it flies, so wall collision stays segment accurate. The AI simply drives into the mouth.
+- Panels: tile state is tileU = frac(t/period + col/lanes + row*stag + phase) with t = hzT(); gone while u < duty[phase-1]. No row is ever fully gone. The AI scores lanes ahead and keeps off a tile that will be gone when it arrives. After a fall the field is safe for the kart (pfSafe) until it leaves the field, so there is no drop and fall loop.
+- Tunnel: pure visual (roof, lamps, scene dimming, camera pull-in), no collision change.
+- Weather: the rain window is a phase window like zones; grip multiplies in zoneFx. Wind gusts use hzT() and push only the local kart; the AI leans into them.
+- Split: Downtown's S strand is a full width road. Lap counting, position and the minimap use the existing S plumbing.
+- Known limits: Cloud Nine lap times rise by the tile walk (a hazard, not a shortcut); Gridlock Garage has no new mechanic and Cubicle has no crowd because both sit at the High triangle limit.
+- Geometry (late pass): Terminal Velocity's two chicane bends around the Duty-Free Cut were widened (corner radius 8 to 12, 24 m offset) so the natural line no longer pins at about 22 m/s; the cut's gain (pure-pursuit, Intern/Manager/Exec) went from 0.85/1.47/3.02 s to about 2.5 (noisy)/1.1/1.3 s with ssp .9. Downtown's East Alley bulge was pulled in from 21 m to 9 m, so it is 124 m against 155 m for the west alley and gains 1.3/1.1/0.9 s.
+
+
+## Integration gate (0.13.0-beta): balance, tuning and notes
+Samples are all-AI races (2 laps, 8 tracks, 3 classes pooled, random 6-of-14 fields, human slot cycling every chair and driver). Mean finish 3.5; sampling noise about +-0.1 per entry (600 races) so a single sample can move an entry by 0.15. These tables are the 750-race sample taken after Zero's retune; Drafting Stool was nudged once more afterwards (top .972 to .969). The full run_all (200 races per class, limit +-0.45, FULL mode printed in the report) passed all 30 race checks on the tree before the later hit-zone, QA and netcode edits by other agents; balance and soak numbers therefore predate those edits.
+| Chair | Mean finish | vs mean | Wins |
+|---|---|---|---|
+| Drafting Stool | 3.11 | -0.41 | 17.6% |
+| Exercise Ball | 3.30 | -0.21 | 18.5% |
+| Bar Stool | 3.32 | -0.20 | 18.2% |
+| The Porcelain Throne | 3.36 | -0.16 | 14.8% |
+| Task Chair | 3.36 | -0.16 | 17.5% |
+| The Open Bar | 3.37 | -0.15 | 18.9% |
+| Lawn Chair | 3.37 | -0.15 | 18.8% |
+| Redline GX | 3.43 | -0.09 | 22.7% |
+| The Executive | 3.57 | +0.05 | 16.7% |
+| Golden Throne | 3.60 | +0.09 | 12.5% |
+| Recliner | 3.62 | +0.10 | 14.5% |
+| Captain's Chair | 3.69 | +0.18 | 15.7% |
+| Ergo 9000 | 3.73 | +0.21 | 12.7% |
+| Barber Chair | 3.79 | +0.27 | 11.2% |
+| Bean Bag Dolly | 3.81 | +0.30 | 16.9% |
+| Shopping Trolley | 3.85 | +0.34 | 12.5% |
+
+| Driver | Mean finish | vs mean | Wins |
+|---|---|---|---|
+| Jordan | 3.15 | -0.36 | 22.9% |
+| Michael | 3.25 | -0.25 | 23.6% |
+| Evan | 3.26 | -0.25 | 20.3% |
+| Hassan | 3.33 | -0.18 | 16.2% |
+| Vessey | 3.40 | -0.11 | 16.2% |
+| Zero | 3.43 | -0.08 | 20.8% |
+| Mason | 3.57 | +0.06 | 11.5% |
+| Bdog | 3.61 | +0.10 | 13.9% |
+| Yakob | 3.62 | +0.12 | 14.5% |
+| Coulton | 3.64 | +0.13 | 14.8% |
+| Spinny | 3.68 | +0.17 | 16.1% |
+| Alex | 3.69 | +0.18 | 15.6% |
+| Taylor | 3.71 | +0.21 | 10.5% |
+| Ben | 3.76 | +0.25 | 14.6% |
+
+Retunes this pass: Drafting Stool top .977 to .969 (best chair in three samples: -0.36, -0.52, -0.41), The Executive top 1.003 to 1.007 and Shopping Trolley .9975 to 1.001 (both worst-side), Zero's Caffeinated boost x1.3 to x1.2 (3.01 in the first full run, 3.28 and 3.29 in two other samples, so about -0.25 +- 0.15). Jordan sits at -0.36 to -0.40 in every sample: inside the limit, not touched.
+
+### Executive and the pilot bot
+CPU pace Executive .915 to .907, plus a per-class kart-to-kart speed spread (`CLASSES[].vs`, Executive .12 = +-6 percent, others .06 as before) so some rival is slower than a weak pilot. Pilot-bot measurements (64 races, 8 tracks x 8): ai .915 mean 4.38 and last in 40 percent (32 races); .908 4.44/37 percent; .90 4.19/39 percent; .885 3.75/31 percent; .865 3.56/22 percent. The bot is 5 to 10 percent slower than any rival on Cubicle, Downtown, Server Farm and Topping Out (wall scraping from its random drifting) and always ends last there whatever the CPU pace (rubber band only limits the gap, it never lets the player pass), so "mean 4.3 to 4.9" and "last under 35 percent" cannot both be met by CPU speed. Chosen: mean about 4.2 to 4.5, last 30 to 47 percent. Manager (mean 3.5, n 32) and Intern (3.2, n 32) were measured at the end with the same code as before the pass.
+
+### Shortcut gain, Terminal Velocity Duty-Free Cut
+Pure-pursuit controller, deterministic (identical on repeat runs). ssp .9: Intern 2.03, Manager 2.34, Executive 1.22 s; ssp .88: 0.60 / 2.24 / 1.12 s. The main-road run on Intern and Manager clips the hairpin wall (vmin 1 m/s), which inflates the gain by an amount that jumps between classes. Set to .89. Downtown East Alley 0.9 to 1.3 s.
+
+### Pop-Up Virus
+Windows are 4 (phone portrait 4) of 0.3 to 0.38 of the view width (0.58 to 0.7 in portrait) and at most about half the height. Mean peak coverage of the central 60 percent: 0.77 (640x360), 0.79 (400x800), 0.74 (800x400), 0.69 to 0.75 (1280x720); single runs vary from 0.55 to 0.88.
+
+### One live implementation of rival name tags and Alex's strip
+cast.js defines KG.tags and KG.hud; ux.js (loaded later) assigns both again, so the ux.js versions are the only ones that ever run (d.js calls KG.hud() by name every frame, KG.hud calls KG.tags). The cast.js copies are dead code and can be deleted when convenient. A view has exactly one `.tags` box (v.tagEl) and one `.spy` strip (v.spyEl), both created lazily by the ux.js code, so nothing is drawn twice.
+
+### Performance budget (distance culling)
+Batch meshes are baked in world space in 70 m cells, so frustum culling kept many cells that fog had already hidden. ux.js hides chunks whose bounding sphere lies entirely beyond min(fog end x .64, 340 m) on High and min(fog end x .55, 260 m) on Low from every camera; only chunks it hid itself are restored. With six karts every track is inside High 600k triangles / 450 calls and Low 350k / 320.
+
+
+## Hit zones (0.13.0-beta)
+Rule: the hit zone is what is drawn. `HIT` (ext.js) holds convex polygons fitted from the real meshes (every triangle clipped to the kart body band 0..1.9 m) or ground discs, with a height band. A kart is hit when its centre is closer than a contact radius to a shape: harmful things 0.9*KR (0.675 m, a visible overlap first, never larger than the drawn footprint swept by KR), solid things KR, pickups (boxes, boost pads, run pads) 1.12*KR.
+- Timed hazards use one function for mesh and hit: `barLift(t)` (boom arm: lowers over .55 s before the closed window, rises over .35 s after), `tramC(t)` (car position), `swingAng`, `impactPhase`. A boom arm is solid only where its drawn height is below the kart's top; the Gridlock Garage booms cover 62% of the road from alternating booths so a free lane (about 3 m of kart-centre positions) is open at every moment. Metal detector, x-ray and tram are timing gates (open at least 55% of the cycle, amber lamp / signals warn first).
+- Effect radii equal their rings: stomp 4.8, Audit blast 6.3, shredder 5.5 (all drawn as flat rings), toner cloud .85 R (ground ring), whiteboard board thickness .2 + kart radius.
+- Whiteboard: the first touch smashes it for all clients (`wallx` event, same validation style as the other events), so a kart can never be left wedged; spawn is refused or moved if two boards would leave less than 1.5 m of free road.
+- AI: aiHaz steers into the boom's free lane; curtain / tram gates still brake; spin arms use the fitted reach.
+- Debug: `window.__hit=1` draws every active shape (white footprint, red / green / orange swept zone, cyan kart body). Audit: `t/playtest/hit_page.js` + `t_hit.js` (`node run_all.js --only hit`).
+- Not changed: kart-vs-kart (discs 1.9 apart; drawn chair footprint about 2.0 x 1.5, so contact is within +-.25 m), walls (t_walls), zone strips and panels (centre-point tests), swing / spin bases (scenery on the wall).

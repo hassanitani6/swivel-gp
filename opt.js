@@ -33,7 +33,7 @@ const PAD_LAYOUTS=[{name:'Standard',gas:'RT or A',brake:'LT',drift:'RB or X',ite
 /* ---------- the input function (replaces c.js playerInput; same maths, bindings + options) ---------- */
 function playerInput(v,dt){let s=0,g=0,b=0,d=0,u=0;const two=views.length>1,p=v.i,O=SAVE.opt,ks=BINDS.keys(p,two),dn=a=>{for(const c of ks[a])if(K[c])return true;return false};
  if(dn('left'))s+=1;if(dn('right'))s-=1;g=dn('gas');b=dn('brake');d=dn('drift');u=dn('item');
- if(!two){if(Tc.l)s+=1;if(Tc.r)s-=1;g=g||(touchMode&&!Tc.b);b=b||Tc.b;d=d||Tc.d;u=u||Tc.i}
+ if(!two){if(Tc.l)s+=1;if(Tc.r)s-=1;g=g||(touchMode&&!Tc.b);b=b||Tc.b;d=d||Tc.d||Tc.dL;u=u||Tc.i||Tc.iL;Tc.dL=Tc.iL=false/*REL: a tap shorter than one frame still counts*/}
  const gp=gpad(p);if(gp){const B=i=>gp.buttons[i]&&gp.buttons[i].pressed,ax=gp.axes[0]||0,L=PAD_LAYOUTS[O.padLayout]||PAD_LAYOUTS[0],inv=O.padInvert?-1:1;if(Math.abs(ax)>.18)s=-ax*inv;if(B(14))s=1*inv;if(B(15))s=-1*inv;if(B(7)||B(0))g=1;if(B(6))b=1;if(L.drift_b.some(B))d=1;if(L.item_b.some(B))u=1}
  const k=v.kart;
  if(O.autoGas&&!b&&state!=='menu')g=1;
@@ -82,7 +82,7 @@ Object.assign(SCR,{
     done();msg.textContent='Saved: '+BINDS.name(e.code);draw()};addEventListener('keydown',h,true)};
   draw()}});
 /* reset key from the bindings (d.js had R / Backslash hard-coded) */
-addEventListener('keydown',e=>{if(BINDS.capturing||state!=='race'||paused)return;for(const v of views){if(BINDS.is(v.i,'reset',e.code)&&!v.kart.finished){resetToTrack(v.kart);return}}},false);
+addEventListener('keydown',e=>{/*QA*/if(isTypingTarget(e.target))return;if(BINDS.capturing||state!=='race'||paused)return;for(const v of views){if(BINDS.is(v.i,'reset',e.code)&&!v.kart.finished){resetToTrack(v.kart);return}}},false);
 /* pause-menu controls card */
 (function(){const ov=$('pause');const b=document.createElement('button');b.className='btn alt';b.id='pctl';b.textContent='CONTROLS';ov.firstChild.insertBefore(b,$('quit').nextSibling);ov.firstChild.insertBefore(document.createElement('br'),b);
  b.onclick=()=>{let c=$('ctlcard');if(c){c.remove();return}c=el('div','ctlcard');c.id='ctlcard';const rows=[];const two=views.length>1;for(const v of views){const p=v.i;rows.push([two?'Player '+(p+1):'Keyboard',ACTIONS.slice(0,6).map(([a,t])=>t+': '+(BINDS.keys(p,two)[a].slice(0,2).map(BINDS.name).join(' / '))).join('\n')])}

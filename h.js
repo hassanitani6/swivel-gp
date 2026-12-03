@@ -64,7 +64,27 @@ Bld.prototype.geo=function(){if(!this.i.length)return null;const g=new T.BufferG
 
 /* ---------- the cast: original designs (colours, build, outfit, hair, face) ---------- */
 CAST.STY={};/* 0.12.0-cast: the old seven designs were removed with the old roster; the code-built fallback for the new cast derives its look from the DRIVERS palette fields (shirt, pants, hair, skin, style, accessories) */
-CAST.sty=function(dr){const s=this.STY[dr.name];if(s)return s;
+/* 0.12.x-cast v3: per-driver fallback looks (right main colours + one identifying shape each, matching the kit's rear-view hooks).
+   Merged over the generic palette look below, so a missing key can never break the build; topC always follows dr.shirt (Outfit). */
+CAST.STY={
+ bdog:{hairS:'short',hair:0x2a1d16,skin:0xe7c0a0,top:'shirt',top2:0xf6f6f2,shirt0:0xf6f6f2,sleeve:'long',sleeveC:0x1d1f22,pants:0x23324f,glasses:0x3a3e46,beard:0x3d2c21,hat:'plunger',hatC:0xd02a35,hat2:0xd8a764},
+ jordan:{hair:0x1f1612,skin:0xdcab88,top:'tee',shirt0:0x1b1b20,sleeve:'short',pants:0x2e4872,beard:0x22180f,hat:'cone',hatC:0xff4fa0,hat2:0xffd23a},
+ ben:{top:'tee',shirt0:0xd9ef6a,sleeve:'short',hairS:'pony',hair:0x221813,skin:0xecc7a6,pants:0x8fb1d6,beard:0x2a1d15},
+ hassan:{top:'shirt',top2:0x27473a,shirt0:0x1b3326,pants:0x1b3326,sleeve:'long',hairS:'short',skin:0xdcab88,hat:'wrap',hatC:0x2b2f8e,hat2:0x3c43b4},
+ evan:{top:'tee',shirt0:0xf4f4f0,sleeve:'short',hat:'capB',hatC:0xd62b2b,hat2:0xb52222,hair:0xa8622c,beard:0xb0602a,skin:0xf0c6a6,pants:0xc9b48a,badge:0},
+ coulton:{top:'hoodie',top2:0x9a9ea4,shirt0:0x75787f,sleeve:'long',sleeveC:0x55585f,hat:'cap',hatC:0x18181c,hat2:0x18181c,whale:0x2fb6ff,pants:0x1e2433},
+ zero:{top:'polo',top2:0xf5c431,sleeve:'short',hairS:'spiky',hair:0x8a3cff,headset:0xd22b2b},
+ vessey:{top:'tee',shirt0:0x1d1d23,sleeve:'long',hair:0xe9d28e,skin:0xf1d0b2,pants:0x5e7a3e,glasses:0xd7ae4f},
+ taylor:{top:'shirt',top2:0xf4f2ea,sleeve:'short',hat:'cap',hatC:0x26375e,hat2:0xf6f3ea,mullet:0x7a5232},
+ yakob:{top:'bomber',top2:0xffd23a,sleeve:'long',hat:'beanie',hatC:0xffd23a,hat2:0xe23a8a},
+ spinny:{top:'shirt',top2:0xc4c4c0,sleeve:'long',hairS:'short',hair:0xb8b8b4,iris:0x9d9d9b},
+ alex:{top:'blazer',top2:0xf0f0ec,brooch:0x4d6bff,sleeve:'long',hat:'fedora',hatC:0x24262e,hat2:0x4d6bff,glasses:0x15151a},
+ michael:{top:'tee',shirt0:0x1c1c22,sleeve:'long',hairS:'tousled',hair:0x3b2616,skin:0xeccbb0,pants:0x2a2a30,hat:'mask',hatC:0xf1ece0},
+ mason:{top:'shirt',top2:0xf2efe6,sleeve:'short',hairS:'short',sweater:0xe0a82a}};
+CAST.sty=function(dr){const ov=(dr&&(this.STY[dr.id]||this.STY[dr.name]))||null;const b=this.sty0(dr);if(ov)for(const k in ov)if(ov[k]!=null&&k!=='topC')b[k]=ov[k];
+  /* v4: the default top colour of the photographed drivers lives in STY.shirt0; an equipped Outfit (dr.shirt differs from the DRIVERS entry) still wins */
+  if(ov&&ov.shirt0!=null){let d0=null;try{d0=typeof DRIVERS!=='undefined'&&DRIVERS.find(x=>x.id===dr.id)}catch(e){}if(!d0||dr.shirt==null||dr.shirt===d0.shirt)b.topC=ov.shirt0}return b};
+CAST.sty0=function(dr){
   return{H:1,sw:1,hw:1,hs:1,jaw:.22,top:'shirt',topC:dr.shirt||0x4a6fa5,top2:0xfff4de,sleeve:'short',pants:dr.pants||0x2b3140,shoe:0x222228,sole:0xfff4de,hair:dr.hair||0x2a1a14,hairS:{pony:'pony',spiky:'spiky',bob:'bob',bun:'bun',hardhat:'hardhat',tousled:'tousled'}[dr.style]||'short',eyes:[.027,.034],iris:0x2a1a10,brow:[0,0],mouth:0,lid:.1,sig:'guns',glasses:dr.glasses?0x23232b:0,beard:dr.beard?(dr.hair||0x2a1a14):0,headset:dr.headset?0x23d5c2:0,badge:dr.badge?1:0,watch:dr.watch?0xffc93a:0,tie:0,scrunch:dr.acc||0xe0527a}};
 
 /* rig: [name, parent, x, y, z] (identity rotations at bind) */
@@ -228,6 +248,23 @@ CAST.build=function(dr,ch,lo){
     A(sph(8,6),M4(.05*hs,hc.y-.1*hs,hc.z+.138*hs,0,0,0,.014,.014,.014),'head',C,{nh:1})}
   if(s.hoops)for(const x of[-1,1])A(new T.TorusGeometry(.03,.005,5,14),M4(x*.14*hs,hc.y-.06,hc.z,0,Math.PI/2,0),'head',s.hoops,{nh:1});
   if(s.hairS==='bob')for(const x of[-1,1])A(sph(6,5),M4(x*.142*hs,hc.y-.035,hc.z+.005,0,0,0,.011,.011,.011),'head',0xfff4de,{nh:1});
+  /* v3 fallback identity shapes (cheap primitives; a failure here only drops the accessory) */
+  try{const hk=s.hat,C1=s.hatC||0x444444,C2=s.hat2||0xffffff,ax=.138*hs,ay=.152*hs,top=hc.y+ay*.8;
+    if(hk==='cone'){A(new T.ConeGeometry(.08,.26,N(10)),M4(.02,top+.13,hc.z,0,0,-.15),'head',C1);A(sph(N(8),N(6)),M4(.04,top+.27,hc.z,0,0,0,.032,.032,.032),'head',C2,{nh:1})}
+    else if(hk==='cap'||hk==='capB'){const bk=hk==='capB'?-1:1;A(sph(N(14),N(8)),M4(0,hc.y+.05*hs,hc.z-.005,0,0,0,ax*1.22,ay*.9,.162*hs),'head',C1);A(new T.BoxGeometry(.2*hs,.012,.11),M4(0,hc.y+.05*hs,hc.z+bk*.17*hs,bk*-.12,0,0),'head',C2)}
+    else if(hk==='trapper'){A(sph(N(14),N(8)),M4(0,hc.y+.06*hs,hc.z-.005,0,0,0,ax*1.24,ay*.9,.165*hs),'head',C1);for(const x of[-1,1])A(sph(N(8),N(6)),M4(x*ax*1.15,hc.y-.03,hc.z,0,0,0,.03,.065,.055),'head',C2);A(new T.TorusGeometry(ax*1.1,.02,N(5),N(16)),M4(0,hc.y+.04*hs,hc.z,Math.PI/2,0,0),'head',C2)}
+    else if(hk==='wrap'){A(sph(N(14),N(9)),M4(0,hc.y+.06*hs,hc.z-.01,0,0,0,ax*1.25,ay*.95,.16*hs),'head',C1);A(sph(N(12),N(7)),M4(0,hc.y-.075*hs,hc.z+.06*hs,0,0,0,ax*1.02,.06,.1*hs),'head',C2);A(new T.CylinderGeometry(.03,.02,.3,N(6)),M4(.12*hs,hc.y-.07,hc.z-.2,-1.1,0,.3),'head',C1)}
+    else if(hk==='helmet'){A(sph(N(16),N(9)),M4(0,hc.y+.04*hs,hc.z-.005,0,0,0,ax*1.25,ay*.9,.16*hs),'head',C1);A(new T.TorusGeometry(ax*1.22,.012,N(4),N(16)),M4(0,hc.y+.06*hs,hc.z,Math.PI/2,0,0),'head',C2,{nh:1})}
+    else if(hk==='fedora'){A(new T.CylinderGeometry(ax*.95,ax*1.05,.12,N(14)),M4(0,top+.03,hc.z-.005),'head',C1);A(new T.CylinderGeometry(ax*1.06,ax*1.06,.03,N(14)),M4(0,top-.012,hc.z-.005),'head',C2,{nh:1});A(new T.CylinderGeometry(.27,.27,.012,N(18)),M4(0,top-.03,hc.z-.005),'head',C1)}
+    else if(hk==='hood'){A(sph(N(14),N(9)),M4(0,hc.y+.03*hs,hc.z-.03,0,0,0,ax*1.3,ay*1.15,.16*hs),'head',C1);A(new T.ConeGeometry(.05,.12,N(6)),M4(0,top+.1,hc.z-.06,-.4,0,0),'head',C1)}
+    else if(hk==='beanie'){A(sph(N(14),N(9)),M4(0,hc.y+.06*hs,hc.z-.005,0,0,0,ax*1.24,ay*1.0,.165*hs),'head',C1);A(sph(N(8),N(6)),M4(0,top+.11,hc.z,0,0,0,.04,.04,.04),'head',C2)}
+    else if(hk==='mask'){A(sph(N(10),N(8)),M4(0,hc.y+.01,hc.z-.17*hs,0,0,0,.055,.07,.022),'head',C1)}/* v4: Michael's blank mask worn on the back of the head */
+    else if(hk==='plunger'){A(new T.CylinderGeometry(.04,.058,.05,N(10)),M4(0,hc.y+.04,hc.z-.17*hs,-Math.PI/2-.4,0,0),'head',C1);A(new T.CylinderGeometry(.013,.013,.3,N(6)),M4(0,hc.y+.16,hc.z-.27*hs,-.55,0,0),'head',C2)}
+    if(s.mullet)A(sph(N(10),N(7)),M4(0,hc.y-.1*hs,hc.z-.12*hs,0,0,0,.1,.1,.05),'head',s.mullet);
+    if(s.whale){A(sph(N(12),N(8)),chestM(-.2,.44,-.01,0,0,0,.1,.09,.12),'chest',s.whale);A(sph(N(8),N(6)),chestM(-.2,.42,.03,0,0,0,.075,.04,.08),'chest',0xe6f6ff,{nh:1})}
+    if(s.sweater)A(new T.TorusGeometry(.15*sw,.045,N(6),N(16)),chestM(0,.37,0,Math.PI/2,0,0,1,1.15,.9),'chest',s.sweater);
+    if(s.lei)for(let i=0;i<10;i++){const a=i/10*Math.PI*2;A(sph(N(6),N(5)),chestM(Math.sin(a)*.12,.36-.05*Math.max(0,Math.cos(a)),Math.cos(a)*.11,0,0,0,.025,.022,.025),'chest',[0xff4fa0,0xffd23a,0x3fd6e8,0xff8a2a,0xfff4f8][i%5],{nh:1})}
+  }catch(e){}
   /* lanyard / visitor badge (swing from the chest) */
   if(s.lanyard||s.badge){const LC=s.lanyard||0xe8352e;for(const x of[-1,1])A(tube([V3(x*.07,.03,-.11),V3(x*.07,.0,-.02),V3(x*.04,-.07,.01),V3(x*.012,-.15,.012)],()=>.007,4,8,.4),new T.Matrix4(),'hang',LC,{nh:1});
     A(rbox(.07,.09,.008,.008),M4(0,-.2,.014),'hang',0xfffdf2,{nh:1,uv:s.badge?[.5,.75,.5,.25]:[.5,.5,.5,.25],vc:()=>lin(0xffffff)});A(rbox(.078,.098,.006,.008),M4(0,-.2,.009),'hang',0x171027,{nh:1})}
@@ -324,12 +361,13 @@ const lerpV=(o,t,k)=>o.lerp(t,k),E3=(x,y,z,o)=>(o||_v[30]).set(x,y,z);
 CAST.pose=function(g,dt,ph,spd,mode,dir){const R=g.rig;if(!R)return;dt=Math.min(dt,.05);
   const S=R.S,st=R.s,bi=R.bi,bn=R.bones,len=R.len,F=g.fx||{},t=(R.t+=dt),k=1-Math.exp(-dt*12);
   if(!R.par)R.par=R.bones.map(b=>b.parent&&b.parent.isBone?R.bones.indexOf(b.parent):-1);
-  const mail=!!g.mailOn,SS=mail?CAST.SEAT.mail:S;R.root.position.set(0,SS.hy,SS.hz);
+  const mail=!!g.mailOn,SS=mail?CAST.SEAT.mail:S;R.root.position.set(0,SS.hy+(R.lift||0),SS.hz);
   /* blend weights: scoot 0, boost 1, spin 2, drift 3 */
   const MW=R.mw,kw=1-Math.exp(-dt*7);let ws=0;for(let m=0;m<4;m++){MW[m]+=((m===mode?1:0)-MW[m])*kw;ws+=MW[m]}for(let m=0;m<4;m++)MW[m]/=ws;
   R.sdir+=((mode===3?dir:0)-R.sdir)*(1-Math.exp(-dt*6));const sd=R.sdir;
   const air=F.air>0?1:0,AW=R.aw=(R.aw||0)+((air?1:0)-(R.aw||0))*(1-Math.exp(-dt*8)),BW=MW[1]*(1-AW),act=cl(spd*3,0,1),trk=F.trick||null,tt=F.trickT||0;
   const tk=R.tk=(R.tk||0)+((trk?1:0)-(R.tk||0))*(1-Math.exp(-dt*(trk?20:8)));
+  /*SEAT*/ R.lift=mail?0:(AW*.03+tk*.06)*(S.liftK==null?1:S.liftK);R.root.position.y=SS.hy+R.lift;/* air pops the pelvis off the seat; tricks lift higher so tucked legs clear the cushion (chair space) */
   const sig=F.sig||0,breath=Math.sin(t*2.3);
   /* torso angles (x = lean forward, y = twist, z = roll toward -x) */
   let lean=-SS.lean+BW*.3+MW[0]*act*.06*(1+Math.sin(ph*2))+MW[3]*.1+AW*-.05+(F.lean||0)+(F.slump||0)*.18+(F.flinch||0)*.12,roll=-sd*.24*MW[3],tw=sd*.12*MW[3];
@@ -343,8 +381,8 @@ CAST.pose=function(g,dt,ph,spd,mode,dir){const R=g.rig;if(!R)return;dt=Math.min(
   /* hips */
   R.bob=MW[0]*act*Math.abs(Math.sin(ph))*.012+(sig&&st.sig==='hype'?Math.abs(Math.sin(t*6))*.02*sig:0)+(S.bounce?Math.abs(Math.sin(t*3.1))*.012:0);
   bn[0].position.set(0,R.bob-tuck*.03,0);
-  fk(R,0,_q[2].setFromEuler(_e.set(SS.pel+lean*.25,tw*.3,roll*.3,'YXZ')));
-  fk(R,bi.spine,_q[2].setFromEuler(_e.set(lean*.35+breath*.006,tw*.35,roll*.35,'YXZ')));
+  fk(R,0,_q[2].setFromEuler(_e.set(SS.pel+lean*.25,tw*.3,roll*.1,'YXZ')));/*SEAT pelvis stays level on the pad*/
+  fk(R,bi.spine,_q[2].setFromEuler(_e.set(lean*.35+breath*.006,tw*.35,roll*.5,'YXZ')));
   bn[bi.chest].position.y=R.rest[bi.chest].y+breath*.002;
   fk(R,bi.chest,_q[2].setFromEuler(_e.set(lean*.4+breath*.01,tw*.35,roll*.35,'YXZ')));
   /* head look */
@@ -358,34 +396,36 @@ CAST.pose=function(g,dt,ph,spd,mode,dir){const R=g.rig;if(!R)return;dt=Math.min(
   const ft=SS.ft;
   for(let i=0;i<2;i++){const s=i?-1:1,side=i?'R':'L',u=ph+(i?Math.PI:0);
     let X=s*ft.x,Y=ft.y,Z=ft.z;
-    if(!mail){if(S.push==='floor'||S.push==='floor2'){const a=(S.push==='floor2'?.1:.13)*act*MW[0];Z+=a*Math.cos(u);Y+=act*MW[0]*Math.max(0,Math.sin(u))*.07;if(S.push==='floor2'){Y=Y+(.075-Y)*act*MW[0];Z+=.18*act*MW[0]}}
-      else if(S.push==='swing'||S.push==='ring'){Z+=Math.sin(u*.8)*.04*act*MW[0];Y+=(S.push==='swing'?Math.max(0,Math.sin(u*.8))*.05*act:0)*MW[0]}}
+    const dng=ft.kind==='dangle';/*SEAT*/
+    if(!mail){if((S.push==='floor'||S.push==='floor2')&&!dng){const a=(S.push==='floor2'?.1:.13)*act*MW[0],cu=Math.cos(u);Z+=a*(cu>0?cu:.4*cu);/*SEAT short back-stroke: the shin stays clear of the seat front and the star base*/Y+=act*MW[0]*Math.max(0,Math.sin(u))*.07;if(S.push==='floor2'){Y=Y+(.075-Y)*act*MW[0];Z+=.18*act*MW[0]}}
+      else if(S.push==='swing'||S.push==='ring'||dng){Z+=Math.sin(u*.8)*.04*act*MW[0];Y+=(S.push==='swing'?Math.max(0,Math.sin(u*.8))*.05*act:0)*MW[0]}}
     /* boost: feet up off the floor */
-    const fl=ft.kind==='floor'||ft.kind==='deck',lift=fl?.2:ft.kind==='dangle'?.12:.03;
+    const fl=ft.kind==='floor'||ft.kind==='deck'||ft.kind==='toe',/*SEAT*/lift=fl?.2:ft.kind==='dangle'?.12:.03;
     X+=s*.03*BW;Y+=lift*BW;Z+=(fl?.1:.06)*BW;
     /* drift: inside foot drags out to the side, outer foot tucks */
     const ins=s*sd>0?Math.abs(sd):0,out=s*sd<0?Math.abs(sd):0;
-    if(fl){X+=s*.12*ins;Z+=.12*ins;Y+=-.0*ins+.06*out;Z+=-.06*out}else{X+=s*.04*ins;Y+=.04*out}
+    if(fl){X+=s*.1*ins;Z+=.1*ins;Y+=.02*ins+.06*out;Z+=-.03*out}else{X+=s*.04*ins;Y+=.04*out}
     /* air: legs dangle and kick */
     X+=s*.06*AW;Y+=(fl?.1:.02)*AW+Math.sin(t*9+i*2)*.03*AW;Z+=.04*AW+Math.cos(t*9+i*2)*.03*AW;
     /* spin: flail */
-    X+=MW[2]*.08*Math.sin(ph*3.1+i*2)*s;Y+=MW[2]*(.12+.1*Math.sin(ph*4+i*3));Z+=MW[2]*.1*Math.cos(ph*3.7+i);
+    X+=MW[2]*.08*Math.sin(ph*3.1+i*2)*s;Y+=MW[2]*(.12+.1*Math.sin(ph*4+i*3));Z+=MW[2]*(.06+.06*Math.cos(ph*3.7+i));/*SEAT flail forward of the seat front*/
     /* celebration bounce / slump */
     Y+=(F.up||0)*Math.max(0,Math.sin(t*9+i*Math.PI))*.07;Z+=(F.slump||0)*.08;
+    const rst=ft.kind==='rest'||ft.kind==='plate',tkL=rst?.2:1;/*SEAT footrest chairs: tricks keep the feet on / over the rest*/if(rst)Y+=.1*Math.max(tuck,spinT,grab);
     let tg=toR(X,Y,Z,_v[20+i]);
     /* trick shapes in root space */
-    if(tuck>0)tg.lerp(E3(s*.08,-.05,.27,_v[24]),tuck);
-    if(spinT>0)tg.lerp(E3(s*.06,-.18,.3,_v[24]),spinT);
-    if(grab>0)tg.lerp(E3(s*.1+.25,-.35,.28,_v[24]),grab);
+    if(tuck>0)tg.lerp(E3(s*.08,-.02,.4,_v[24]),tuck*tkL);/*SEAT trick feet stay in front of the seat*/
+    if(spinT>0)tg.lerp(E3(s*.07,-.16,.44,_v[24]),spinT*tkL);
+    if(grab>0)tg.lerp(E3(s*.1+.22,-.3,.44,_v[24]),grab*tkL);
     if(MW[1]>0&&!fl&&ft.kind==='rest')tg.y+=.0;
     const cur=R.foot[i]||(R.foot[i]=tg.clone());cur.lerp(tg,1-Math.exp(-dt*(16+10*MW[2]+12*tk)));
     const pole=E3(s*(.12+.25*ins+.1*AW),.6,1,_v[25]);
     ik(R,bi['hp'+side],bi['kn'+side],cur,len.lt,len.ls,pole,true);R.knee[i].copy(R.WP[bi['kn'+side]]);
     /* foot orientation: flat on floor/ring/plate, relaxed when dangling, toes up on a footrest */
     const shin=_v[26].copy(R.WP[bi['an'+side]]).sub(R.WP[bi['kn'+side]]).normalize(),z=_v[27].set(s*.12,0,1).normalize(),rel=_v[28].copy(z).addScaledVector(shin,-z.dot(shin)).normalize();
-    const flat=(ft.kind==='dangle'||ft.kind==='rest'||mail?0:1)*(1-AW*.7)*(1-BW*.6)*(1-tk);z.set(s*.12,-.03,1).normalize().lerp(rel,1-flat);
+    const flat=(ft.kind==='dangle'||ft.kind==='rest'||mail?0:1)*(1-AW*.7)*(1-BW*.6)*(1-tk);const fp=mail?0:(ft.pitch||0)*(1-MW[2]);/*SEAT toes down to the floor*/z.set(s*.12,-.03-Math.sin(fp),Math.cos(fp)).normalize().lerp(rel,1-flat);
     if(ft.kind==='rest'&&!mail)z.lerp(_v[29].set(s*.2,.7,.5).normalize(),.6*(1-tk));
-    z.normalize();const y=_v[29].copy(shin).negate().lerp(E3(0,1,0,_v[32]),flat).normalize(),x=_v[33].crossVectors(y,z).normalize();y.crossVectors(z,x);
+    z.normalize();const y=_v[29].copy(shin).negate().lerp(E3(0,Math.cos(fp),Math.sin(fp),_v[32]),flat).normalize(),x=_v[33].crossVectors(y,z).normalize();y.crossVectors(z,x);
     setW(R,bi['an'+side],qBasis(_q[3],x,y,z))}
   /* ---- arms ---- */
   const hd=SS.hd,ar=SS.arm;
@@ -397,7 +437,7 @@ CAST.pose=function(g,dt,ph,spd,mode,dir){const R=g.rig;if(!R)return;dt=Math.min(
       rel=(x,y,z,o)=>(o||_v[35]).set(x*s,y,z).add(sh);
     const tg=_v[12+i].set(0,0,0),fd=_v[14+i],pn=_v[16+i],pole=_v[18+i];let curl=.4,ix=.4,tb=.3;
     /* base: chair grip */
-    if(hd.kind==='arm'||hd.kind==='rail'){toR(s*hd.x,hd.y,hd.z,tg);fd.set(0,-.35,1);pn.set(hd.kind==='rail'?s*.25:0,-1,0);curl=1.15;ix=1.1;tb=.5}
+    if(hd.kind==='arm'||hd.kind==='rail'){toR(s*hd.x,hd.y,hd.z,tg);fd.set(0,-.35,1);pn.set(hd.kind==='rail'?s*.25:0,-1,0);if(hd.kind==='arm'){fd.set(0,-.12,1);curl=.3;ix=.2;tb=.25}else{curl=1.15;ix=1.1;tb=.5}}/*SEAT palms rest flat on armrests*/
     else if(hd.kind==='wheel'&&g.helm){const wc=g.helmC,a=(i?-.75:.75)+R.helm;toR(-Math.sin(a)*.15,wc.y+Math.cos(a)*.15,wc.z-.03,tg);fd.set(-Math.sin(a)*.4,.8,.3).normalize();pn.set(0,.1,1);curl=1.4;ix=1.4;tb=.9}
     else if(hd.kind==='ball'){toR(s*hd.x,hd.y+Math.sin(t*2.1+i*1.7)*.03,hd.z,tg);fd.set(s*.8,-.2,.6);pn.set(0,-1,0);curl=.15;ix=.1;tb=.3}
     else if(hd.kind==='bag'){toR(s*hd.x,hd.y,hd.z,tg);fd.set(s*.4,-.4,1);pn.set(s*.3,-1,0);curl=.5;ix=.5}
@@ -418,7 +458,7 @@ CAST.pose=function(g,dt,ph,spd,mode,dir){const R=g.rig;if(!R)return;dt=Math.min(
     /* gesture overlays from v.js */
     const ov=(w,x,y,z,f,p,c,ii,tb2,pl)=>{if(w<=0)return;tg.lerp(rel(x,y,z,_v[36]),w);if(f)fd.lerp(_v[37].set(f[0]*s,f[1],f[2]),w);if(p)pn.lerp(_v[37].set(p[0]*s,p[1],p[2]),w);if(c!=null)curl+=(c-curl)*w;if(ii!=null)ix+=(ii-ix)*w;if(tb2!=null)tb+=(tb2-tb)*w;if(pl)pole.lerp(_v[37].set(pl[0]*s,pl[1],pl[2]),w)};
     ov(F.out||0,.46,.06+Math.sin(t*9)*.02,.1,[1,0,.3],[0,-1,0],.15,.1,.4,[.2,-1,-.4]);
-    ov(F.slump||0,.1,-.36,.18,[-.1,-.8,.6],[0,-1,0],.1,.05,.2);
+    if(F.slump>0){const kn=R.knee[i],hq=R.WP[bi['hp'+side]];const lp=_v[36].copy(hq).lerp(kn,.55);lp.y+=.085;lp.x-=s*.03;tg.lerp(lp,F.slump);fd.lerp(E3(-s*.25,-.6,.8,_v[37]),F.slump);pn.lerp(E3(0,-1,0,_v[37]),F.slump);curl+=(.25-curl)*F.slump;ix+=(.15-ix)*F.slump}/*SEAT hands slump onto the thighs (any chair, knees up or down)*/
     if(F.up>0){const pump=Math.sin(t*12+i*Math.PI)*.06;ov(F.up,.14,.42+pump,.06,[0,1,.1],[-1,0,0],1.6,1.6,.2,[.8,-.2,-.3])}
     ov(F.flinch||0,.07,.24,.24,[0,1,.2],[0,0,1],.1,.05,.6,[.6,-1,-.2]);
     if(i===1){/* right hand gestures */
@@ -438,11 +478,12 @@ CAST.pose=function(g,dt,ph,spd,mode,dir){const R=g.rig;if(!R)return;dt=Math.min(
     /* tricks */
     if(tk>0&&trk){if(tuck>0)ov(tuck,.05,-.24,.34,[0,-.5,1],[-1,0,0],1.3,1.3,.6,[.8,-.3,-.5]);
       if(spinT>0)ov(spinT,-.1,-.05,.16,[-1,.2,.1],[0,0,-1],1.0,1.0,.6,[.7,-1,-.2]);
-      if(grab>0){if(i===1)ov(grab,.2,-.42,.1,[0,-1,.3],[1,0,0],1.4,1.4,.6,[.8,0,-.4]);else ov(grab,.2,.45,0,[.2,1,0],[0,0,1],.2,.1,.4,[.9,-.2,-.3])}
+      if(grab>0){if(i===1)ov(grab,ar?.06:.2,ar?-.36:-.42,ar?.3:.1,[0,-1,.3],[1,0,0],1.4,1.4,.6,[.8,0,-.4]);/*SEAT armchairs: grab in front of the knee, not down through the armrest*/else ov(grab,.2,.45,0,[.2,1,0],[0,0,1],.2,.1,.4,[.9,-.2,-.3])}
       if(open>0)ov(open,.44,.2,.05,[1,.3,0],[0,-1,0],0,0,.4,[.2,-1,-.4])}
     /* armrest / frame clearance: arms outside the frame stay above it */
     if(ar){const ax=(ar.x+.03)*rs,ay=(ar.y-rp.y)*rs+.08;if(Math.abs(tg.x)>ax-.05&&tg.y<ay)tg.y+=(ay-tg.y)*sm(ax-.05,ax+.02,Math.abs(tg.x))}
     const cur=R.hand[i]||(R.hand[i]=tg.clone());cur.lerp(tg,1-Math.exp(-dt*(14+12*MW[2]+10*tk)));
+    if(ar){const ax=(ar.x+.03)*rs,ay=(ar.y-rp.y)*rs+.08;if(Math.abs(cur.x)>ax-.05&&cur.y<ay)cur.y+=(ay-cur.y)*sm(ax-.05,ax+.02,Math.abs(cur.x))}/*SEAT the smoothed hand clears the armrest too*/
     ik(R,bi['sh'+side],bi['el'+side],cur,len.au,len.af,pole,false);
     /* hand frame: y = -fingers, x = -s * palm normal */
     const y=_v[22].copy(fd).normalize().negate(),x=_v[23].copy(pn).multiplyScalar(-s);x.addScaledVector(y,-x.dot(y));if(x.lengthSq()<1e-5)x.set(1,0,0);x.normalize();const z=_v[24].crossVectors(x,y);

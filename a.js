@@ -1,11 +1,11 @@
-const BUILD='0.12.0-cast · '+'2026-12-02';console.info('Swivel GP '+BUILD);
+const BUILD='0.13.0-beta · '+'2026-12-03';console.info('Swivel GP '+BUILD);
 'use strict';
 /* ===== Swivel GP — core: data, helpers, audio, music, models ===== */
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 function angd(a,b){let d=a-b;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;return d}
 function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function fmt(t){if(!isFinite(t)||t<=0)return'--:--.--';const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(2)}
+function fmt(t){if(!isFinite(t)||t<=0)return'--:--.--';/*QA*/const cs=Math.round(t*100),m=Math.floor(cs/6000),s=(cs-m*6000)/100;return m+':'+(s<10?'0':'')+s.toFixed(2)}
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 const ord=n=>n===1?'st':n===2?'nd':n===3?'rd':'th';
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -16,19 +16,19 @@ function save(){try{localStorage.setItem('swivelgp2',JSON.stringify(SAVE))}catch
 
 /* The cast: fourteen friends. id = model kit id (as_drv_<id>.glb). shirt/pants/hair/skin/style are the avatar + code-built fallback look; sig = signature chair index (cosmetic flourish only, no stats). */
 const DRIVERS=[
- {id:'bdog',acc:0xb9c2d0,name:'Bdog',full:'Bdog',ic:'📰',role:'Crossword Break',perk:'Lucky Streak',desc:'Better odds on the strong items',bio:'Laid-back joker who reads the paper mid-race.',shirt:0x7b8089,pants:0x4a5362,hair:0x7a5a3c,skin:0xe3b998,style:'short',glasses:1,beard:1,sig:10},
- {id:'jordan',acc:0xff4fa0,name:'Jordan',full:'Jordan',ic:'🎉',role:'Party Host',perk:'Showboat',desc:'Jumps and boost pads hit 50% harder',bio:'Life of the office party, always on a roll.',shirt:0x2a2a30,pants:0x1f2128,hair:0x1c1410,skin:0xb98258,style:'short',beard:1,sig:11},
- {id:'ben',acc:0xff8c1a,name:'Ben',full:'Ben',ic:'🏔️',role:'Site Foreman',perk:'Heavy Duty',desc:'Ploughs through obstacles and walls',bio:'Rugged and unbothered, sleeves permanently rolled.',shirt:0xe8832a,pants:0x2f3748,hair:0x1a1512,skin:0xe6bd9c,style:'pony',sig:null},
- {id:'hassan',acc:0x2fd16b,name:'Hassan',full:'Hassan',ic:'✨',role:'Head of Smooth',perk:'Corner Office',desc:'Drift charges 25% faster',bio:'Sharp, stylish and never out of line on a bend.',shirt:0x1f6a3a,pants:0x1f6a3a,hair:0x1c1410,skin:0xc99770,style:'pony',sig:null},
- {id:'evan',acc:0xe8433a,name:'Evan',full:'Evan',ic:'🏷️',role:'New Hire',perk:'Smooth Talker',desc:'The first hit of every lap only wobbles him',bio:'Overconfident new hire. The visitor badge is a feature.',shirt:0xff8a2a,pants:0xe8dcc0,hair:0xc4423a,skin:0xd9a47e,style:'short',badge:1,watch:1,pattern:1,sig:null},
- {id:'coulton',acc:0x3fc7e8,name:'Coulton',full:'Coulton',ic:'🐋',role:'Pet Project Lead',perk:'Whale Song',desc:'Blocks one prank per race and warns of incoming shots',bio:'Brings a very small whale to every meeting.',shirt:0x8fa6bf,pants:0x39475e,hair:0x1c1a1e,skin:0xdcae88,style:'short',sig:null},
- {id:'zero',acc:0xb04dff,name:'Zero',full:'Zero',ic:'🎮',role:'Night Shift IT',perk:'Caffeinated',desc:'Every boost lasts 30% longer',bio:'Headset on, frame rate locked, lag is a personal insult.',shirt:0xd22a2f,pants:0x17181d,hair:0x14121a,skin:0xdcae88,style:'spiky',headset:1,sig:3},
- {id:'vessey',acc:0xa8c23a,name:'Vessey',full:'Vessey',ic:'🕶️',role:'Logistics Officer',perk:'Firewall',desc:'Starts shielded, shakes off spins fast',bio:'Fatigues, aviators and a firm grip on the schedule.',shirt:0x6b7a3a,pants:0x5e6a34,hair:0xc9b27a,skin:0xe4b996,style:'short',sig:null},
+ {id:'bdog',acc:0xb9c2d0,name:'Bdog',full:'Bdog',ic:'📰',role:'Crossword Break',perk:'Lucky Streak',desc:'Better odds on the strong items',bio:'Laid-back joker who reads the paper mid-race.',shirt:0xf0f0ee,pants:0x2b3550,hair:0x4a3624,skin:0xe3b998,style:'short',glasses:1,beard:1,sig:10},
+ {id:'jordan',acc:0xff4fa0,name:'Jordan',full:'Jordan',ic:'🎉',role:'Party Host',perk:'Showboat',desc:'Jumps and boost pads hit 50% harder',bio:'Life of the office party, always on a roll.',shirt:0x1a1a1e,pants:0x3a5f9a,hair:0x1c1410,skin:0xb98258,style:'short',beard:1,sig:11},
+ {id:'ben',acc:0xff8c1a,name:'Ben',full:'Ben',ic:'🏔️',role:'Site Foreman',perk:'Heavy Duty',desc:'Ploughs through obstacles and walls',bio:'Rugged and unbothered, dressed for a warmer office than this one.',shirt:0xe4f24a,pants:0x9ec0e6,hair:0x1a1512,skin:0xe6bd9c,style:'pony',sig:null},
+ {id:'hassan',acc:0x2fd16b,name:'Hassan',full:'Hassan',ic:'✨',role:'Head of Smooth',perk:'Corner Office',desc:'Drift charges 25% faster',bio:'Sharp, stylish and never out of line on a bend.',shirt:0x1b4a2a,pants:0x1b4a2a,hair:0x1c1410,skin:0xc99770,style:'pony',sig:null},
+ {id:'evan',acc:0xe8433a,name:'Evan',full:'Evan',ic:'🏷️',role:'New Hire',perk:'Smooth Talker',desc:'The first hit of every lap only wobbles him',bio:'Overconfident new hire, sure the code is fine.',shirt:0xf2f2ee,pants:0xd9c08c,hair:0xc4423a,skin:0xd9a47e,style:'short',badge:1,watch:1,pattern:1,sig:null},
+ {id:'coulton',acc:0x3fc7e8,name:'Coulton',full:'Coulton',ic:'🐋',role:'Pet Project Lead',perk:'Whale Song',desc:'Blocks one prank per race and warns of incoming shots',bio:'Brings a very small whale to every meeting.',shirt:0x8a8d93,pants:0x20232c,hair:0x1c1a1e,skin:0xdcae88,style:'short',sig:null},
+ {id:'zero',acc:0xb04dff,name:'Zero',full:'Zero',ic:'🎮',role:'Night Shift IT',perk:'Caffeinated',desc:'Every boost lasts 20% longer',bio:'Headset on, frame rate locked, lag is a personal insult.',shirt:0xd22a2f,pants:0x17181d,hair:0x14121a,skin:0xdcae88,style:'spiky',headset:1,sig:3},
+ {id:'vessey',acc:0xa8c23a,name:'Vessey',full:'Vessey',ic:'🕶️',role:'Logistics Officer',perk:'Firewall',desc:'Starts shielded, shakes off spins fast',bio:'Camo trousers, aviators and a firm grip on the schedule.',shirt:0x1c1c20,pants:0x5e7a3a,hair:0xc9b27a,skin:0xe4b996,style:'short',sig:null},
  {id:'taylor',acc:0x9a6a3a,name:'Taylor',full:'Taylor',ic:'🌾',role:'Fleet Coordinator',perk:'Mud Tires',desc:'Slow zones slow him half as much; shoves harder',bio:'Friendly in plaid, happiest when the road gets messy.',shirt:0xb3262e,pants:0x4a6fa5,hair:0x6a4630,skin:0xe6bd9c,style:'short',sig:null},
  {id:'yakob',acc:0xc93a6a,name:'Yakob',full:'Jacob "Yakob"',ic:'💪',role:'Senior Junior',perk:'Low Profile',desc:'Harder to hit with shots, quick off the mark, light in shoves',bio:'Smallest of the cast, biggest attitude.',shirt:0x7a1f2e,pants:0x1c1a20,hair:0x14100e,skin:0xa8744e,style:'bob',sig:null},
  {id:'spinny',acc:0xffffff,name:'Spinny',full:'Spinny',ic:'🗿',role:'Lobby Fixture',perk:'Rock Solid',desc:'Cannot be shoved and shrugs off wall hits, but slow to wind up',bio:'A living granite statue. Spins when nobody is looking.',shirt:0x9a9a98,pants:0x8a8a88,hair:0xb8b8b6,skin:0xa6a6a4,style:'pony',sig:null},
- {id:'alex',acc:0x4d6bff,name:'Alex',full:'Alex',ic:'🕵️',role:'Special Projects',perk:'Classified',desc:'Hidden from homing shots after using an item; sees rivals\' items',bio:'Suave commander of a project nobody has heard of.',shirt:0x1b1c22,pants:0x15161b,hair:0x1c1410,skin:0xe0b090,style:'short',sig:null},
- {id:'michael',acc:0x7dff7a,name:'Michael',full:'Michael',ic:'⏳',role:'The Deadline',perk:'Deadline',desc:'Gains speed as the clock runs, most of all on the final lap',bio:'Spooky-cute office reaper. Your report was due yesterday.',shirt:0x2b2d36,pants:0x1b1c22,hair:0x1c1a1e,skin:0xe6d2c0,style:'short',tie:1,sig:null},
+ {id:'alex',acc:0x4d6bff,name:'Alex',full:'Alex',ic:'🕵️',role:'Special Projects',perk:'Classified',desc:'Hidden from homing shots after using an item; sees rivals\' items (online: CPU rivals only)',bio:'Suave commander of a project nobody has heard of.',shirt:0x1b1c22,pants:0x15161b,hair:0x1c1410,skin:0xe0b090,style:'short',sig:null},
+ {id:'michael',acc:0x7dff7a,name:'Michael',full:'Michael',ic:'⏳',role:'The Deadline',perk:'Deadline',desc:'Gains speed as the clock runs, most of all on the final lap',bio:'Spooky-cute office reaper. Your report was due yesterday.',shirt:0x1b1c20,pants:0x33353c,hair:0x1c1a1e,skin:0xe6d2c0,style:'short',tie:1,sig:null},
  {id:'mason',acc:0xf0e0a0,name:'Mason',full:'Mason',ic:'👓',role:'Quiet Desk',perk:'Unsettling Calm',desc:'Drafters gain less from him; pranks wear off faster',bio:'Unnervingly calm. Retro glasses, zero visible panic.',shirt:0xf2f2ee,pants:0xcdbb96,hair:0x6a4630,skin:0xeec4a4,style:'short',glasses:1,sig:null}
 ];
 const DRV_ID=Object.fromEntries(DRIVERS.map((d,i)=>[d.id,i]));
@@ -37,7 +37,7 @@ const drvIdx=v=>Number.isInteger(v)&&v>=0&&v<DRIVERS.length?v:0;
 /* Chairs: stats are multipliers; mass decides shoving; ab = unique ability key (see c.js) */
 const CHAIRS=[
  {name:'Task Chair',model:'office',fab:1,desc:'Zippy and forgiving',top:0.9712,acc:1.22,turn:1.14,drift:1,mass:1,ab:'recover',abn:'Quick Recovery',abd:'Springs back to speed after a hit or wall bump.',color:0x39465e,color2:0x252c3c,back:.46,w:.9,arms:0,head:0,stripe:0},
- {name:'The Executive',model:'office',desc:'Slow to wind up, strong flat out',top:1.003,acc:0.9,turn:.9,drift:.95,mass:1.5,ab:'heavy',abn:'Heavyweight',abd:'Wins shoving matches; lighter chairs bounce off.',color:0x4a2e1c,color2:0x2f1d10,back:.64,w:1.12,arms:1,head:0,stripe:0,tuft:1},
+ {name:'The Executive',model:'office',desc:'Slow to wind up, strong flat out',top:1.007,acc:0.9,turn:.9,drift:.95,mass:1.5,ab:'heavy',abn:'Heavyweight',abd:'Wins shoving matches; lighter chairs bounce off.',color:0x4a2e1c,color2:0x2f1d10,back:.64,w:1.12,arms:1,head:0,stripe:0,tuft:1},
  {name:'Ergo 9000',model:'office',fab:1,desc:'Balanced at everything',top:0.9913,acc:1,turn:1,drift:1,mass:1,ab:'lumbar',abn:'Lumbar Support',abd:'A drift cut short still pays out its boost.',color:0x5d6573,color2:0x2b3140,back:.62,w:1,arms:1,head:1,stripe:0},
  {name:'Redline GX',model:'office',desc:'Red, gold and RGB: built to go sideways',top:0.985,acc:.92,turn:1.02,drift:1.18,mass:1,ab:'rgb',abn:'RGB Overdrive',abd:'Drift boosts last 20% longer.',color:0xb3141c,color2:0xe0a82a,back:.7,w:1,arms:1,head:0,stripe:1,rgb:1},
  {name:'Golden Throne',model:'office',desc:'Win any Grand Prix to unlock',top:0.983,acc:1.0,turn:1.03,drift:1.08,mass:1.15,ab:'gold',abn:'Royal Gift',abd:'Starts every race holding a free item.',color:0xb8913a,color2:0x6a1a26,back:.72,w:1.1,arms:1,head:0,stripe:1,gold:1,lock:1},
@@ -45,11 +45,11 @@ const CHAIRS=[
  {name:'Bean Bag Dolly',model:'bean',desc:'Heavy, soft and slow to turn',top:1.0,acc:.93,turn:0.88,drift:.85,mass:1.4,ab:'cushion',abn:'Cushioned',abd:'Obstacles and wall hits barely slow it, but it turns like a sofa.',color:0x56657a,color2:0x6b7b92,w:1.2},
  {name:'Exercise Ball',model:'ball',desc:'Bouncy and a little unpredictable',top:0.982,acc:1.05,turn:1.05,drift:1,mass:.9,ab:'bounce',abn:'Big Bounce',abd:'Higher jumps, bigger landing and pad boosts.',color:0x3d6b78,color2:0x2b3140,w:1},
  {name:'Recliner',model:'recliner',desc:'Relaxed. Mid speed, lazy start',top:1.010,acc:.78,turn:.88,drift:.9,mass:1.2,ab:'feetup',abn:'Feet Up',abd:'A 7 s one-hit shield about every 30 s, but 5% slower while it is up. The bar shows when it is ready.',color:0x5b3a28,color2:0x3a2418,w:1.15},
- {name:'Drafting Stool',model:'draft',desc:'Tall and slim, good top speed',top:0.977,acc:0.9,turn:.95,drift:.95,mass:.85,ab:'slip',abn:'Slipstream',abd:'Builds up to +6% speed while tucked right behind another racer (white streaks).',color:0x3b3f46,color2:0xb5bcc6,w:.85},
+ {name:'Drafting Stool',model:'draft',desc:'Tall and slim, good top speed',top:0.961,acc:0.9,turn:.95,drift:.95,mass:.85,ab:'slip',abn:'Slipstream',abd:'Builds up to +6% speed while tucked right behind another racer (white streaks).',color:0x3b3f46,color2:0xb5bcc6,w:.85},
  {name:'The Porcelain Throne',model:'bdog',desc:'A porcelain classic on casters',top:0.961,acc:1.05,turn:.95,drift:1,mass:1.1,ab:'flush',abn:'Royal Flush',abd:'Flushes a speed burst every 16 s. The burst leaves a slippery trail that wears off in 3 s.',color:0xeeeeea,color2:0xc9c9c2,w:1.05},
  {name:'The Open Bar',model:'jordan',desc:'The life of the office party: a drinks trolley',top:0.9918,acc:.98,turn:.92,drift:.95,mass:1.2,ab:'openbar',abn:'Open Bar',abd:'Drops a spilled-drink puddle about every 17 s, and when an opponent hits it. Puddles last 5 s.',color:0x7a2a35,color2:0x3a3f46,w:1.1},
  {name:"Captain's Chair",model:'captain',desc:'Weathered oak, brass and a little ship\'s wheel',top:0.9888,acc:.95,turn:.9,drift:1,mass:1.3,ab:'broadside',abn:'Broadside',abd:'Fires a cannonball ahead every 18 s (a smoke puff warns first) or on a full drift.',color:0x4a3220,color2:0xb08a3a,w:1.1},
- {name:'Shopping Trolley',model:'trolley',desc:'Two baskets, wobbly wheels',top:0.9975,acc:.95,turn:.9,drift:.9,mass:1.1,ab:'dual',abn:'Two Baskets',abd:'Carries two items at once.',color:0x9a2f2a,color2:0xb5bcc6,w:1.1},
+ {name:'Shopping Trolley',model:'trolley',desc:'Two baskets, wobbly wheels',top:1.001,acc:.95,turn:.9,drift:.9,mass:1.1,ab:'dual',abn:'Two Baskets',abd:'Carries two items at once.',color:0x9a2f2a,color2:0xb5bcc6,w:1.1},
  {name:'Barber Chair',model:'barber',desc:'Plush, heavy and hydraulic',top:0.9954,acc:.95,turn:.95,drift:.95,mass:1.3,ab:'pump',abn:'Hydraulic Pump',abd:'Higher jumps and a small stomp shockwave after a big jump.',color:0x6e1e26,color2:0xb5bcc6,w:1.15},
  {name:'Lawn Chair',model:'lawn',desc:'Folding, floaty, and tied to balloons',top:0.991,acc:1.1,turn:1.1,drift:.95,mass:.6,ab:'float',abn:'Balloon Lift',abd:'Long, floaty glides off ramps.',color:0x4f7a5a,color2:0xe6e2d6,w:1}
 ];
@@ -64,7 +64,7 @@ const TRACKS=[
   "hw":6.5,
   "g":24,
   "pts":[[-25,0],[-10.5,0],[29.8,0],[70,0],[79.2,1.8],[87,7],[92.2,14.8],[94,24],[94,46],[94.6,49.1],[96.3,51.7],[98.9,53.4],[102,54],[118,54],[121.1,54.6],[123.7,56.3],[125.4,58.9],[126,62],[126,100],[125.4,103.1],[123.7,105.7],[121.1,107.4],[118,108],[102,108],[98.9,108.6],[96.3,110.3],[94.6,112.9],[94,116],[94,141],[93.2,144.8],[91.1,148.1],[87.8,150.2],[84,151],[49,151],[14,151],[-21,151],[-24.4,150.3],[-27.4,148.4],[-29.3,145.4],[-30,142],[-30,142],[-29.3,138.6],[-27.4,135.6],[-24.4,133.7],[-21,133],[20,133],[25.4,131.9],[29.9,128.9],[32.9,124.4],[34,119],[34,75.5],[34,32],[32.9,26.6],[29.9,22.1],[25.4,19.1],[20,18],[-17,18],[-54,18],[-91,18],[-94.4,17.3],[-97.4,15.4],[-99.3,12.4],[-100,9],[-100,9],[-99.3,5.6],[-97.4,2.6],[-94.4,0.7],[-91,0],[-50.7,0]],
-  "short":{"from":[94,42],"to":[94,120],"mid":[[86,62],[102,81],[86,100]],"hw":3.4,"label":"Supply Closet"},
+  "short":{"from":[94,42],"to":[94,120],"mid":[[86,62],[102,81],[86,100]],"hw":3.4,"label":"Supply Closet","ssp":0.72},
   "ramps":[0.0484],
   "boxes":[0.023,0.3475,0.6792,0.8426],
   "pads":[0.0884,0.5521,0.6889,0.7591],
@@ -104,13 +104,13 @@ const TRACKS=[
   "sc":1.5,
   "hw":7,
   "g":24,
-  "pts":[[-40,0],[-33,0],[10,0],[53,0],[96,0],[101.4,1.1],[105.9,4.1],[108.9,8.6],[110,14],[110,37],[109.4,40.1],[107.7,42.7],[105.1,44.4],[102,45],[96,45],[92.9,45.6],[90.3,47.3],[88.6,49.9],[88,53],[88,80],[88,107],[88.6,110.1],[90.3,112.7],[92.9,114.4],[96,115],[102,115],[105.1,115.6],[107.7,117.3],[109.4,119.9],[110,123],[110,156],[108.9,161.4],[105.9,165.9],[101.4,168.9],[96,170],[56.5,170],[17,170],[-22.5,170],[-25.4,169.4],[-27.8,167.8],[-29.4,165.4],[-30,162.5],[-30,162.5],[-29.4,159.6],[-27.8,157.2],[-25.4,155.6],[-22.5,155],[15,155],[52.5,155],[55.4,154.4],[57.8,152.8],[59.4,150.4],[60,147.5],[60,147.5],[59.4,144.6],[57.8,142.2],[55.4,140.6],[52.5,140],[9.7,140],[-33.2,140],[-76,140],[-81.4,138.9],[-85.9,135.9],[-88.9,131.4],[-90,126],[-90,88.7],[-90,51.3],[-90,14],[-88.9,8.6],[-85.9,4.1],[-81.4,1.1],[-76,0]],
-  "short":{"from":[110,36],"to":[110,124],"mid":[],"hw":3.5,"label":"Duty-Free Cut"},
+  "pts":[[-40,0],[-33,0],[10,0],[53,0],[96,0],[101.4,1.1],[105.9,4.1],[108.9,8.6],[110,14],[110.0,33.0],[109.1,37.6],[106.5,41.5],[102.6,44.1],[98.0,45.0],[93.4,45.9],[89.5,48.5],[86.9,52.4],[86.0,57.0],[86,80],[86.0,103.0],[86.9,107.6],[89.5,111.5],[93.4,114.1],[98.0,115.0],[102.6,115.9],[106.5,118.5],[109.1,122.4],[110.0,127.0],[110,156],[108.9,161.4],[105.9,165.9],[101.4,168.9],[96,170],[56.5,170],[17,170],[-22.5,170],[-25.4,169.4],[-27.8,167.8],[-29.4,165.4],[-30,162.5],[-30,162.5],[-29.4,159.6],[-27.8,157.2],[-25.4,155.6],[-22.5,155],[15,155],[52.5,155],[55.4,154.4],[57.8,152.8],[59.4,150.4],[60,147.5],[60,147.5],[59.4,144.6],[57.8,142.2],[55.4,140.6],[52.5,140],[9.7,140],[-33.2,140],[-76,140],[-81.4,138.9],[-85.9,135.9],[-88.9,131.4],[-90,126],[-90,88.7],[-90,51.3],[-90,14],[-88.9,8.6],[-85.9,4.1],[-81.4,1.1],[-76,0]],
+  "short":{"from":[110,31],"to":[110,129],"mid":[],"hw":3.5,"label":"Duty-Free Cut","ssp":0.93},
   "ramps":[0.0657,0.5717],
   "boxes":[0.0329,0.2618,0.4688,0.8532],
   "pads":[0.1117,0.3461,0.4359,0.5991],
   "zones":[{"a":0.6539,"b":0.7831,"kind":"conv","v":9,"lat":[-7,0],"lap":[1,1],"label":"walkway"},{"a":0.6539,"b":0.7831,"kind":"conv","v":-9,"lat":[0,7],"lap":[1,1]},{"a":0.6539,"b":0.7831,"kind":"conv","v":13,"lat":[-7,0],"lap":[2,2]},{"a":0.6539,"b":0.7831,"kind":"conv","v":-11,"lat":[0,7],"lap":[2,2]},{"a":0.6539,"b":0.7831,"kind":"conv","v":-9,"lat":[-7,0],"lap":[3,3]},{"a":0.6539,"b":0.7831,"kind":"conv","v":13,"lat":[0,7],"lap":[3,3]},{"a":0.5126,"b":0.5422,"kind":"conv","v":5,"label":"carousel"},{"a":0.5126,"b":0.5422,"kind":"side","v":4}],
-  "haz":[{"kind":"bar","period":4.5,"duty":0.28,"phase":0,"label":"metal detector","f":0.1884,"skin":"detector"},{"kind":"bar","period":4.5,"duty":0.28,"phase":0.5,"label":"x-ray","f":0.2837,"skin":"xray"}],
+  "haz":[{"kind":"bar","period":4.5,"duty":0.28,"phase":0,"label":"metal detector","f":0.13,"skin":"detector"},{"kind":"bar","period":4.5,"duty":0.28,"phase":0.5,"label":"x-ray","f":0.2837,"skin":"xray"}],
   "sectors":[[0,"1 Check-In Hall"],[0.2618,"2 Security"],[0.4469,"3 Runway View"],[0.5422,"4 Carousel Hairpin"],[0.5882,"5 Baggage Hall"],[0.6353,"6 Gate Hairpin"],[0.7284,"7 Walkway Alley"]],
   "setpiece":{"f":0.7284,"label":"WALKWAY ALLEY (twin belts)"}},
  {"name":"Downtown Dash",
@@ -140,7 +140,7 @@ const TRACKS=[
   "hw":6.2,
   "g":24,
   "pts":[[-60,0],[-37.8,0],[-1.2,0],[35.4,0],[72,0],[75.1,0.6],[77.7,2.3],[79.4,4.9],[80,8],[80,8],[79.4,11.1],[77.7,13.7],[75.1,15.4],[72,16],[36,16],[0,16],[-36,16],[-72,16],[-75.1,16.6],[-77.7,18.3],[-79.4,20.9],[-80,24],[-80,24],[-79.4,27.1],[-77.7,29.7],[-75.1,31.4],[-72,32],[-36,32],[0,32],[36,32],[72,32],[75.1,32.6],[77.7,34.3],[79.4,36.9],[80,40],[80,40],[79.4,43.1],[77.7,45.7],[75.1,47.4],[72,48],[28,48],[24.9,48.6],[22.3,50.3],[20.6,52.9],[20,56],[20,68],[19.4,71.1],[17.7,73.7],[15.1,75.4],[12,76],[-32,76],[-35.1,75.4],[-37.7,73.7],[-39.4,71.1],[-40,68],[-40,56],[-40.6,52.9],[-42.3,50.3],[-44.9,48.6],[-48,48],[-79.5,48],[-111,48],[-116.4,46.9],[-120.9,43.9],[-123.9,39.4],[-125,34],[-125,14],[-123.9,8.6],[-120.9,4.1],[-116.4,1.1],[-111,0],[-74.4,0]],
-  "short":{"from":[30,48],"to":[-50,48],"mid":[[10,55],[-12,41],[-32,54]],"hw":3.3,"label":"Under-Floor Duct"},
+  "short":{"from":[30,48],"to":[-50,48],"mid":[[10,55],[-12,41],[-32,54]],"hw":3.3,"label":"Under-Floor Duct","ssp":0.96},
   "ramps":[0.0718,0.4414],
   "boxes":[0.0239,0.2057,0.5084,0.8397],
   "pads":[0.1136,0.3026,0.5311,0.8553],
@@ -158,7 +158,7 @@ const TRACKS=[
   "hw":6.8,
   "g":24,
   "pts":[[-50,0],[-17.1,0],[22.3,0],[61.7,0],[69.4,1.5],[75.9,5.9],[95.6,25.6],[115.3,45.3],[118.8,50.5],[120,56.6],[120,83.3],[120,110],[119.2,113.8],[117.1,117.1],[113.8,119.2],[110,120],[78.8,120],[47.5,120],[44.6,119.4],[42.2,117.8],[40.6,115.4],[40,112.5],[40,77.5],[39.4,74.6],[37.8,72.2],[35.4,70.6],[32.5,70],[10,70],[-12.5,70],[-15.4,70.6],[-17.8,72.2],[-19.4,74.6],[-20,77.5],[-20,109.8],[-20,142],[-20.6,145.1],[-22.3,147.7],[-24.9,149.4],[-28,150],[-64,150],[-100,150],[-103.8,149.2],[-107.1,147.1],[-109.2,143.8],[-110,140],[-110,108],[-109.4,104.9],[-107.7,102.3],[-105.1,100.6],[-102,100],[-88,100],[-84.9,99.4],[-82.3,97.7],[-80.6,95.1],[-80,92],[-80,48],[-80.6,44.9],[-82.3,42.3],[-84.9,40.6],[-88,40],[-102,40],[-105.1,39.4],[-107.7,37.7],[-109.4,35.1],[-110,32],[-110,14],[-108.9,8.6],[-105.9,4.1],[-101.4,1.1],[-96,0],[-56.6,0]],
-  "short":{"from":[-110,112],"to":[-110,28],"mid":[[-103,92],[-117,70],[-103,48]],"hw":3.4,"label":"Service Lift"},
+  "short":{"from":[-110,112],"to":[-110,28],"mid":[[-103,92],[-117,70],[-103,48]],"hw":3.4,"label":"Service Lift","ssp":0.93},
   "ramps":[0.059],
   "boxes":[0.0236,0.2465,0.4233,0.5814,0.8267],
   "pads":[0.112,0.2677,0.408,0.6321],
@@ -177,7 +177,7 @@ const TRACKS=[
   "hw":7,
   "g":11,
   "pts":[[-50,0],[-4.2,0],[38.2,0],[80.7,0],[89.3,1.4],[96.9,5.6],[102.7,12],[114.8,31.1],[126.9,50.1],[129.2,55.2],[130,60.8],[130,94.9],[130,128.9],[130,162.9],[128.5,169.6],[124.4,175.1],[118.4,178.3],[92,185.8],[65.7,193.4],[62.1,193.7],[58.7,192.9],[55.8,190.8],[29.9,164.9],[3.9,138.9],[2.1,137.6],[-0.1,137.1],[-2.3,137.4],[-4.2,138.5],[-28.6,158.8],[-53,179.2],[-57.4,181.3],[-62.3,181],[-66.5,178.5],[-93.8,151.2],[-121.1,123.9],[-125.4,117.7],[-127.4,110.4],[-126.8,102.8],[-118.8,72],[-110.8,41.2],[-102.7,10.5],[-99.9,5],[-95.1,1.3],[-89.2,0]],
-  "short":{"from":[64,193],"to":[-62,186],"mid":[],"hw":3.6,"label":"Crater Crossing"},
+  "short":{"from":[64,193],"to":[-62,186],"mid":[],"hw":3.6,"label":"Crater Crossing","ssp":0.93},
   "ramps":[0.0368,0.3034],
   "boxes":[0.0057,0.369,0.7391,0.8598],
   "pads":[0.1287,0.4356,0.8414],
@@ -209,10 +209,10 @@ const TRACKS=[
 const CUPS=[{name:'Nine to Five Cup',sub:'The office makes a run for it',tracks:[0,1,2,3],key:'cup'},{name:'Beyond the Building Cup',sub:'The escape gets absurd',tracks:[4,5,6,7],key:'cup2'}];
 TRACKS.forEach(t=>{t.id=t.name.toLowerCase().replace(/[^a-z]+/g,'-').replace(/-$/,'')});/* stable key for saved bests: the M2 tracks were rebuilt, so numeric keys from older saves are simply left alone */
 const bestKey=(t,cls,laps)=>TRACKS[t].id+'_'+cls+'_'+laps;
-const CLASSES=[{name:'Intern',desc:'Easy. Slower chairs, gentle rivals.',sp:.86,ai:.94,sk:0},{name:'Manager',desc:'Normal speed, a fair fight.',sp:1,ai:.995,sk:.5},{name:'Executive',desc:'Fast, and they want your job.',sp:1.13,ai:1.03,sk:1}];
+const CLASSES=[{name:'Intern',desc:'Easy. Slower chairs, gentle rivals.',sp:.86,ai:.915,rb:.05,sk:0},{name:'Manager',desc:'Normal speed, a fair fight.',sp:1,ai:.895,rb:.05,sk:.5},{name:'Executive',desc:'Fast, and they want your job.',sp:1.13,ai:.907,rb:.05,sk:1,vs:.12}];
 const ITEMS={coffee:{ic:'☕',name:'Espresso Shot'},staple:{ic:'📎',name:'Staple Shot'},plane:{ic:'✈️',name:'Paper Plane'},puddle:{ic:'⚠️',name:'Wet Floor'},shield:{ic:'🛡️',name:'Bubble Wrap'},storm:{ic:'📧',name:'Reply-All'}};
 const POINTS=[10,7,5,3,2,1];
-const NR=6,BASE=30,ACC=17,TURN=2.0;
+const NETMAX=8,/* SGP-047: online room cap (host + 7; e.js accepts 7 guests) */NR=6,BASE=30,ACC=17,TURN=2.0;
 
 /* ---------- audio ---------- */
 let AC=null,mG=null,sG=null,roll=null,rollG=null,rollF=null,sq=null,sqG=null,noiseBuf=null;

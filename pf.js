@@ -97,7 +97,7 @@ sanitizeSave();
 /* ---------- level / unlock queries ---------- */
 PF.level=(xp)=>{xp=xp==null?SAVE.pf.xp:xp;let L=1;while(L<MAXLVL&&xp>=XP_NEED(L)){xp-=XP_NEED(L);L++}return L};
 PF.levelInfo=(xp)=>{xp=xp==null?SAVE.pf.xp:xp;let L=1;while(L<MAXLVL&&xp>=XP_NEED(L)){xp-=XP_NEED(L);L++}return{L,cur:L>=MAXLVL?0:xp,need:L>=MAXLVL?0:XP_NEED(L)}};
-PF.ruleOK=(r)=>{const P=SAVE.pf;return !!(r.s||(r.l&&PF.level()>=r.l)||(r.cup&&P.un['cup'+r.cup])||(r.gold&&P.un.gold)||(r.ch&&P.ch[r.ch]))};
+PF.ruleOK=(r)=>{const P=SAVE.pf;/*QA*/if(!r||typeof r!=='object')return false;return !!(r.s||(r.l&&PF.level()>=r.l)||(r.cup&&P.un['cup'+r.cup])||(r.gold&&P.un.gold)||(r.ch&&P.ch[r.ch]))};
 PF.has=(kind,i)=>{if(SAVE.opt.unlockAll)return true;if(kind==='driver'&&Array.isArray(SAVE.pf.gd)&&SAVE.pf.gd.includes(i))return true;const r=UNLOCKS[kind]&&UNLOCKS[kind][i];return r?PF.ruleOK(r):true};
 /* what a screen may offer: split-screen and online never lock anything (friends must not be locked out) */
 PF.can=(kind,i)=>PF.has(kind,i)||cfg.mode==='2p'||cfg.mode==='online';

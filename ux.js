@@ -62,7 +62,7 @@ Object.assign(SCR,{
 });
 /* ---------- horn ---------- */
 function hornPlay(i){const h=COSMETICS.horn[i==null?SAVE.pf.eq.horn:i];if(!h||!AC)return;try{const t=AC.currentTime;tone(h.f[0],.22,h.t,.14,h.f[1]/h.f[0],t);if(h.f[0]===h.f[1])tone(h.f[0]*1.26,.22,h.t,.1,1,t)}catch(e){}}
-let hornT=-9;addEventListener('keydown',e=>{if(state!=='race'||paused||e.repeat)return;for(const v of views)if(BINDS.is(v.i,'horn',e.code)&&raceT-hornT>.5){hornT=raceT;hornPlay(v.i===0?null:0);viewSay(v,COSMETICS.horn[v.i===0?SAVE.pf.eq.horn:0].em)}});
+let hornT=-9;addEventListener('keydown',e=>{/*QA*/if(isTypingTarget(e.target))return;if(state!=='race'||paused||e.repeat)return;for(const v of views)if(BINDS.is(v.i,'horn',e.code)&&raceT-hornT>.5){hornT=raceT;hornPlay(v.i===0?null:0);viewSay(v,COSMETICS.horn[v.i===0?SAVE.pf.eq.horn:0].em)}});
 /* ---------- results: XP breakdown, laps, awards, records ---------- */
 function resultsExtra(L,sum){let x=$('rx');if(!x){x=el('div');x.id='rx';$('rl').after(x)}x.innerHTML='';const k=PF.me();if(!k||!sum)return;
  if(sum.rec){const r=sum.rec,tags=[];if(r.newBest||r.first)tags.push('NEW BEST RACE');if(r.newLap)tags.push('NEW BEST LAP');if(r.medal)tags.push(MEDAL_NAMES[r.medal]+' medal'+(r.medalNew?' (new!)':''));if(r.ttBest)tags.push('New personal best lap');if(PF.gBeatShown)tags.push('Ghost beaten!');if(tags.length)x.append(el('div','rnew',tags.join('  ·  ')))}
@@ -102,21 +102,23 @@ const EMOTES=['👍','😂','🔥','😱','👏','🪑','🏆','GG'];
 const _thumb={};
 function drvLabel(n){return DRIVERS.some(d=>d.name===n)?n:'Former cast'}
 function previewThumb(d,c){d=drvIdx(d);const key=d+'_'+c+'_'+KG.lod();if(_thumb[key]!=null)return _thumb[key];if(!KG.ready([d])){_thumb[key]=null;KG.need([d],{ms:5000}).then(()=>{delete _thumb[key];if(UI.cur==='lobby')lobbyRefresh();else if(UI.cur==='compendium')show('compendium')});return''}_thumb[key]='';
- try{const S=96,rt=new THREE.WebGLRenderTarget(S,S),m=makeRacer(DRIVERS[d],CHAIRS[c]);applyEnv(m,false,.9);m.rotation.y=.7;pscene.add(m);const vis=[pmodel&&pmodel.visible,ped.visible],PG=PODIUM.g&&PODIUM.g.visible;if(pmodel)pmodel.visible=false;ped.visible=false;if(PODIUM.g)PODIUM.g.visible=false;
-  const cam=new THREE.PerspectiveCamera(30,1,.1,60);cam.position.set(2.4,2.1,4.4);cam.lookAt(0,.85,0);renderer.setRenderTarget(rt);renderer.setScissorTest(false);renderer.setViewport(0,0,S,S);renderer.render(pscene,cam);const buf=new Uint8Array(S*S*4);renderer.readRenderTargetPixels(rt,0,0,S,S,buf);renderer.setRenderTarget(null);
+ try{const S=96,rt=new THREE.WebGLRenderTarget(S,S),m=makeRacer(DRIVERS[d],CHAIRS[c]);applyEnv(m,false,.9);m.rotation.y=-.5;pscene.add(m);const vis=[pmodel&&pmodel.visible,ped.visible],PG=PODIUM.g&&PODIUM.g.visible;if(pmodel)pmodel.visible=false;ped.visible=false;if(PODIUM.g)PODIUM.g.visible=false;
+  const cam=new THREE.PerspectiveCamera(30,1,.1,60);cam.position.set(.7,2.0,3.0);cam.lookAt(0,1.5,0);renderer.setRenderTarget(rt);renderer.setScissorTest(false);renderer.setViewport(0,0,S,S);renderer.render(pscene,cam);const buf=new Uint8Array(S*S*4);renderer.readRenderTargetPixels(rt,0,0,S,S,buf);renderer.setRenderTarget(null);
   pscene.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose()});rt.dispose();if(pmodel)pmodel.visible=vis[0];ped.visible=vis[1];if(PODIUM.g)PODIUM.g.visible=PG;
   const cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d'),im=x.createImageData(S,S);for(let y=0;y<S;y++)for(let xx=0;xx<S;xx++){const a=((S-1-y)*S+xx)*4,b=(y*S+xx)*4;for(let q=0;q<3;q++)im.data[b+q]=Math.round(255*Math.pow(buf[a+q]/255,1/2.2));im.data[b+3]=255}x.putImageData(im,0,0);_thumb[key]=cv.toDataURL()}catch(e){renderer.setRenderTarget(null)}
  return _thumb[key]}
+const NET_TRY=' Try another network (a phone hotspot often works), or play 2 Players on one screen or race solo.';/* SGP-048 / SGP-065: what to try when the broker or a peer cannot be reached */
 function netErrText(e,intent){const t=e&&(e.type||''),m=String(e&&e.message||'');
  if(t==='unavailable-id')return'That room code is already in use. Press Create again for a new code.';
- if(t==='peer-unavailable'||(intent==='join'&&/timeout/i.test(m)))return'No open room with that code. Check the code, and ask the host to keep their tab open.';
- if(/network|socket|server/i.test(t)||/timeout/i.test(m))return'Could not reach the connection server. Check your internet. Some school and work networks block online play; try another network, or use 2 Players on one screen.';
- if(t==='webrtc'||/ice|webrtc/i.test(t+m))return'A direct connection was blocked by a firewall or network. Try another network or a phone hotspot.';
- if(t==='browser-incompatible')return'This browser cannot do online rooms. Try a current Chrome, Edge, Firefox or Safari.';
- return intent==='join'?'Could not join that room. Check the code and try again.':'Could not create a room. Check your connection and try again.'}
+ if(t==='peer-unavailable')return'No open room with that code. Check the code, and ask the host to keep their tab open.';
+ if(/timeout|timed out/i.test(m))return intent==='join'?'The room did not answer in time. Check the code and ask the host to keep their tab open. If it is right, your network may be blocking direct connections.'+NET_TRY:'The connection server did not answer in time, so the room could not be created. Check your internet.'+NET_TRY;
+ if(/network|socket|server/i.test(t)||/network|socket|server|fetch|offline/i.test(m))return'Could not reach the connection server. Check your internet. Some school and work networks block online play.'+NET_TRY;
+ if(t==='webrtc'||/ice|webrtc/i.test(t+m))return'A direct connection to the other player was blocked by a firewall or network.'+NET_TRY;
+ if(t==='browser-incompatible')return'This browser cannot do online rooms. Try a current Chrome, Edge, Firefox or Safari, or play 2 Players on one screen.';
+ return(intent==='join'?'Could not join that room. Check the code and try again.':'Could not create a room. Check your connection and try again.')+NET_TRY}
 async function netJoin(code,intent){NET.intent=intent||'join';code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);if(!code)return false;await netLeave();
- try{NET.nr=await NET.room.join('swivel-'+code)}catch(e){NET.err=netErrText(e,NET.intent);NET.nr=null;return false}
- NET.code=code;NET.err='';NET.st='lobby';NET.rdy=0;NET.unsub=NET.nr.onPeers(ch=>netPeers(ch.peers),()=>{NET.err='Connection to the room was lost. You can rejoin with the same code.';NET.nr=null;NET.list=[];try{if(RC&&RC.online&&(state==='race'||state==='count')&&views[0])say(views[0].kart,'Room closed: finish the race solo')}catch(e){}if(typeof lobbyRefresh==='function')lobbyRefresh()});
+ let late=false;try{const jp=NET.room.join('swivel-'+code);jp.then(r=>{if(late){try{r.leave()}catch(e){}}},()=>{});NET.nr=await Promise.race([jp,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),NET.joinMs||16000))])}catch(e){late=true;NET.err=netErrText(e,NET.intent);NET.nr=null;return false}
+ NET.code=code;NET.err='';NET.st='lobby';NET.rdy=0;NET.unsub=NET.nr.onPeers(ch=>netPeers(ch.peers),()=>{NET.err='Connection to the room was lost. You can rejoin with the same code.'+NET_TRY;NET.nr=null;NET.list=[];try{if(RC&&RC.online&&(state==='race'||state==='count')&&views[0])say(views[0].kart,'Room closed: finish the race solo')}catch(e){}if(typeof lobbyRefresh==='function')lobbyRefresh()});
  netLobbyPres();try{sessionStorage.setItem('swivelgp_room',JSON.stringify({code,intent:NET.intent,t:Date.now()}))}catch(e){}return true}
 const _nl=netLeave;netLeave=async function(){try{if(arguments[0]!=='keep')sessionStorage.removeItem('swivelgp_room')}catch(e){}return _nl.apply(this,arguments)};
 function savedRoom(){try{const r=JSON.parse(sessionStorage.getItem('swivelgp_room')||'null');if(r&&typeof r.code==='string'&&/^[a-z0-9]{1,8}$/.test(r.code)&&Date.now()-r.t<15*60*1000)return r}catch(e){}return null}
@@ -126,17 +128,17 @@ function emoNote(peer,i){NET.emShow[peer]={i,t:Date.now()}}
 function emoPoll(){if(!NET.nr)return;for(const p of NET.list){const e=p.presence.em;if(!Array.isArray(e)||!Number.isInteger(e[0])||e[0]<0||e[0]>=EMOTES.length||!Number.isFinite(e[1]))continue;if(p.peer===NET.me)continue;if(NET.emSeen[p.peer]!==e[1]){const first=NET.emSeen[p.peer]==null;NET.emSeen[p.peer]=e[1];if(!first||e[1]<=2){emoNote(p.peer,e[0]);if(resultsOpen()||state==='race')emoFloat(cleanNick(p.presence.nick),e[0]);if(UI.cur==='lobby')lobbyRefresh()}}}}
 function emoFloat(who,i){let b=$('emof');if(!b){b=el('div');b.id='emof';b.style.cssText='position:fixed;left:8px;bottom:70px;z-index:65;pointer-events:none;display:flex;flex-direction:column;gap:4px';document.body.append(b)}const d=el('div','',who+' '+EMOTES[i]);d.style.cssText='background:#fff4de;color:#171027;border:3px solid #171027;border-radius:10px;padding:2px 10px;font:800 15px Rubik,sans-serif';b.append(d);setTimeout(()=>d.remove(),2600);while(b.children.length>4)b.firstChild.remove()}
 setInterval(emoPoll,400);setInterval(()=>{if(UI.cur==='lobby'&&state==='menu')lobbyRefresh()},1500);
-function netHostStart(mode){if(!netIsHost())return;const roster=NET.list.filter(p=>p.presence.st!=='race').slice(0,6).map(p=>p.peer);if(!roster.includes(NET.me))roster[roster.length<6?roster.length:5]=NET.me;
- const s=NET.set,cup=clamp(s.cup|0,0,2);if(mode==='lobby')NET.cupI=0;const t=cup?CUPS[cup-1].tracks[NET.cupI%4]:s.t;NET.race={id:Math.floor(Math.random()*1e9)+1,t,cls:s.cls,laps:s.laps,bots:s.bots?Math.max(0,6-roster.length):0,roster,it:s.it===0?0:1,cu:cup?[cup,NET.cupI%4]:null};netLobbyPres();NET.lastRace=NET.race.id;startOnline(NET.race)}
-function startOnline(r){const roster=r.roster.filter(x=>typeof x==='string').slice(0,6);const cu=Array.isArray(r.cu)&&r.cu.length===2?[clamp(r.cu[0]|0,1,2),clamp(r.cu[1]|0,0,3)]:null;
- startRace({mode:'online',online:true,id:r.id,track:clamp(r.t|0,0,TRACKS.length-1),cls:clamp(r.cls|0,0,2),laps:clamp(r.laps|0,1,5),roster,bots:clamp(r.bots|0,0,6-roster.length),noItems:r.it===0,cup:cu})}
+function netHostStart(mode){if(!netIsHost())return;const roster=NET.list.filter(p=>p.presence.st!=='race').slice(0,NETMAX).map(p=>p.peer);if(!roster.includes(NET.me))roster[roster.length<NETMAX?roster.length:NETMAX-1]=NET.me;
+ const s=NET.set,cup=clamp(s.cup|0,0,2);if(mode==='lobby')NET.cupI=0;const t=cup?CUPS[cup-1].tracks[NET.cupI%4]:s.t;NET.race={id:Math.floor(Math.random()*1e9)+1,t,cls:s.cls,laps:s.laps,bots:s.bots?Math.max(0,NR-roster.length):0,roster,it:s.it===0?0:1,cu:cup?[cup,NET.cupI%4]:null};netLobbyPres();NET.lastRace=NET.race.id;startOnline(NET.race)}
+function startOnline(r){const roster=r.roster.filter(x=>typeof x==='string').slice(0,NETMAX);const cu=Array.isArray(r.cu)&&r.cu.length===2?[clamp(r.cu[0]|0,1,2),clamp(r.cu[1]|0,0,3)]:null;
+ startRace({mode:'online',online:true,id:r.id,track:clamp(r.t|0,0,TRACKS.length-1),cls:clamp(r.cls|0,0,2),laps:clamp(r.laps|0,1,5),roster,bots:clamp(r.bots|0,0,Math.max(0,NR-roster.length)),noItems:r.it===0,cup:cu})}
 (function(){const _sp=startRace0;startRace0=function(rc){_sp.apply(this,arguments);if(rc.noItems){for(const b of boxes){b.t=1e9;b.m.visible=false}}if(rc.online)NET.rdy=0}})();
 function lobbyRefresh(){const b=$('lob');if(!b||UI.cur!=='lobby'||state!=='menu')return;const keep=b.scrollTop;b.innerHTML='';
  if(!NET.tried){b.append(el('p','note','Connecting…'));return}
- if(!NET.room){b.append(el('p','note',window.claude?'Online rooms aren\'t available in this view. They work when the page is opened from its shared link by signed-in people it has been shared with. Split-screen 2 Players works everywhere.':'Online rooms couldn\'t start in this browser (the connection library didn\'t load, or direct connections are blocked). Split-screen 2 Players still works.'));return}
+ if(!NET.room){b.append(el('p','note',window.claude?'Online rooms aren\'t available in this view. They work when the page is opened from its shared link by signed-in people it has been shared with. Split-screen 2 Players works everywhere.':'Online rooms couldn\'t start (the connection library did not load, or this network or browser blocks direct connections). Try another network or a phone hotspot, or play 2 Players on one screen or race solo.'));return}
  if(!NET.nr){const f=el('div','col');const n=el('input','inp');n.placeholder='Your name';n.maxLength=12;n.value=SAVE.nick||'';n.oninput=()=>{SAVE.nick=n.value.replace(/[^\w \-]/g,'').slice(0,12);save()};n.setAttribute('aria-label','Your name');
-  const c=el('input','inp');c.placeholder='Room code';c.maxLength=8;c.setAttribute('aria-label','Room code');const j=el('button','btn','JOIN ROOM');j.onclick=async()=>{if(!c.value.trim())return;j.disabled=true;await netJoin(c.value,'join');lobbyRefresh()};
-  const m=el('button','btn alt','CREATE A NEW ROOM');m.onclick=async()=>{const L='abcdefghjkmnpqrstuvwxyz';m.disabled=true;for(let tries=0;tries<4;tries++){let code='';for(let i=0;i<4;i++)code+=L[Math.floor(Math.random()*L.length)];if(await netJoin(code,'create'))break;if(!/in use/.test(NET.err))break}lobbyRefresh()};
+  const c=el('input','inp');c.placeholder='Room code';c.maxLength=8;c.setAttribute('aria-label','Room code');const j=el('button','btn','JOIN ROOM');j.onclick=async()=>{if(!c.value.trim())return;j.disabled=true;j.textContent='Connecting…';await netJoin(c.value,'join');lobbyRefresh()};
+  const m=el('button','btn alt','CREATE A NEW ROOM');m.onclick=async()=>{const L='abcdefghjkmnpqrstuvwxyz';m.disabled=true;m.textContent='Connecting…';for(let tries=0;tries<4;tries++){let code='';for(let i=0;i<4;i++)code+=L[Math.floor(Math.random()*L.length)];if(await netJoin(code,'create'))break;if(!/in use/.test(NET.err))break}lobbyRefresh()};
   f.append(el('label','lbl','Name'),n,el('label','lbl','Have a code from a friend?'),c,j,el('div','or','or'),m);const sr=savedRoom();if(sr){const rj=el('button','btn alt','REJOIN ROOM '+sr.code.toUpperCase());rj.onclick=async()=>{rj.disabled=true;let ok=await netJoin(sr.code,sr.intent);for(let i=0;!ok&&sr.intent==='create'&&i<4;i++){await new Promise(r=>setTimeout(r,1500));ok=await netJoin(sr.code,'create')}lobbyRefresh()};f.append(rj)}
   if(NET.err){const e=el('p','note err',NET.err);e.setAttribute('role','alert');f.append(e)}b.append(f);return}
  const host=netIsHost(),hp=NET.list[0],hs=host?NET.set:(hp&&hp.presence.set&&typeof hp.presence.set==='object'?hp.presence.set:NET.set),set={t:clamp(hs.t|0,0,TRACKS.length-1),cls:clamp(hs.cls|0,0,2),laps:clamp(hs.laps|0,1,5),bots:hs.bots?1:0,cup:clamp(hs.cup|0,0,2),it:hs.it===0?0:1};
@@ -156,3 +158,67 @@ const _rx=resultsExtra;resultsExtra=function(L,sum){_rx.apply(this,arguments);if
  if(netIsHost()&&NET.nr){if(cup&&cup[1]<3)btn('NEXT TRACK: '+TRACKS[CUPS[cup[0]-1].tracks[cup[1]+1]].name.toUpperCase(),'',()=>{NET.cupI=cup[1]+1;netHostStart('next')});else btn(cup?'CUP FINISHED: NEW CUP':'REMATCH','',()=>{if(cup)NET.cupI=0;netHostStart('next')})}
  else if(NET.nr)B.append(el('p','note','Host picks the next race…'));btn('BACK TO LOBBY','alt',()=>toMenu());
  const em=el('div','emo');EMOTES.forEach((e,i)=>{const x=el('button','',e);x.setAttribute('aria-label','Emote '+e);x.onclick=()=>netSendEmote(i);em.append(x)});B.append(em);const f=B.querySelector('button');if(f&&!touchMode)f.focus()};
+
+/* ===== 0.13.0-beta: name-tag de-overlap and the online-safe Alex strip =====
+   KG.tags / KG.hud (name tags and the Alex strip) are defined here only (the older copies in cast.js were removed). They can stack or hide overlapping tags (SGP name-tag clutter) and
+   show Alex's item strip only for rivals this client simulates (SGP-072: held items are not sent online, so remote humans never get an entry). */
+(function(){if(typeof KG==='undefined')return;
+ const GAP=3;
+ KG.tags=function(v){const on=SAVE.opt.tags!==0&&!!v.cam&&state!=='menu';let box=v.tagEl;
+  if(!box){if(!on)return;box=v.tagEl=el('div','tags');box.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2';v.el.append(box);v.tagPool=[]}
+  const pool=v.tagPool,W=v.el.clientWidth||innerWidth,H=v.el.clientHeight||innerHeight,me=v.kart,split=views.length>1;let n=0;
+  if(on){v.cam.updateMatrixWorld();const P=new THREE.Vector3(),cand=[];
+   for(const k of karts){if(k.gone||(k===me&&!split))continue;const dx=k.x-v.cam.position.x,dz=k.z-v.cam.position.z,d=Math.hypot(dx,dz);if(d>58||d<3)continue;
+    P.set(k.x,k.y+3.4,k.z).project(v.cam);if(P.z>1||Math.abs(P.x)>1.05||Math.abs(P.y)>1.05)continue;cand.push({k,d,x:Math.round((P.x*.5+.5)*W),y:Math.round((-P.y*.5+.5)*H)})}
+   cand.sort((a,b)=>a.d-b.d);const placed=[],maxN=state==='count'?3:99;/* countdown camera sits inside the pack: only the three nearest tags */
+   for(const c of cand){if(n>=maxN)break;const k=c.k;let t=pool[n];if(!t){t=el('div','tag');t.style.cssText='position:absolute;left:0;top:0;white-space:nowrap;font:800 11px Rubik,sans-serif;color:#fff;background:rgba(16,19,28,.72);border-radius:9px;padding:1px 7px 1px 5px;text-shadow:1px 1px 0 #10131c;will-change:transform';const dot=el('i');dot.style.cssText='display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;border:1px solid #10131c';t.append(dot,el('span'));box.append(t);pool.push(t)}
+    const nm=k.ctl==='remote'||k.peer?k.name:k.dr.name;t.style.display='block';if(t.lastChild.textContent!==nm||!t._w){t.lastChild.textContent=nm;t._w=t.offsetWidth||60;t._h=t.offsetHeight||16}
+    const w=t._w,h=t._h;let y=c.y,ok=false;
+    for(let s=0;s<3;s++){const r={l:c.x-w/2-2,r:c.x+w/2+2,t:y-h-1,b:y+1};if(!placed.some(p=>r.l<p.r&&r.r>p.l&&r.t<p.b&&r.b>p.t)){placed.push(r);ok=true;break}y-=h+GAP}/* stack upwards twice, then hide the farther one */
+    if(!ok){t.style.display='none';continue}
+    n++;t.firstChild.style.background=hex(k.dr.acc||k.dr.shirt);t.style.opacity=clamp((58-c.d)/20,0,1);/* full to 38 m, gone at 58 m (about half at 48 m) */
+    t.style.transform='translate('+c.x+'px,'+y+'px) translate(-50%,-100%)'}}
+  for(let i=n;i<pool.length;i++)pool[i].style.display='none'};
+ KG.hud=function(){try{for(const v of views)KG.tags(v)}catch(e){}
+  try{for(const v of views){const k=v.kart;let e=v.spyEl;
+   const list=(k.st&&k.st.classified&&!k.finished)?karts.filter(o=>o!==k&&!o.gone&&!o.finished&&o.ctl!=='remote').sort((a,b)=>a.rank-b.rank):[];
+   if(!list.length){if(e&&e.style.display!=='none')e.style.display='none';continue}
+   if(!e){e=v.spyEl=el('div','spy');e.style.cssText='position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:5;max-width:94%;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:none;font:800 12px Rubik,sans-serif;color:#fff;text-shadow:1px 1px 0 #10131c';e.setAttribute('aria-label','Rivals held items (Classified)');v.el.append(e)}
+   e.style.display='flex';const rows=list.map(o=>{const t=o.roul>0?'…':o.item?ITEMS[o.item].ic:'–';return o.rank+ord(o.rank)+' '+t}).join('|');
+   if(e.dataset.s!==rows){e.dataset.s=rows;e.innerHTML='';e.append(el('span','','🕵️'));for(const r of rows.split('|')){const s=el('span','',r);s.style.cssText='background:rgba(16,19,28,.72);border-radius:8px;padding:1px 6px';e.append(s)}}}}catch(e){}};
+})();
+
+/* ===== Outfit cosmetic on kit driver models (SGP-070): offered only when the kit can tint (KIT.tint, k.js); otherwise hidden with a note ===== */
+(function(){const _c=SCR.custom;if(!_c)return;
+ SCR.custom=function(s){const kit=!!window.KIT,can=!kit||typeof KIT.tint==='function';
+  if(can){_c.call(this,s);if(kit&&(UI.cat||'paint')==='outfit'){const n=el('p','note','Outfit recolours the main top of your driver.');const t=s.querySelector('.grid');if(t)s.insertBefore(n,t)}return}
+  if(UI.cat==='outfit')UI.cat='paint';_c.call(this,s);
+  for(const b of s.querySelectorAll('.tabs button,.tab,button')){if(/^Outfit$/i.test((b.textContent||'').trim())){b.style.display='none';b.disabled=true}}
+  s.append(el('p','note','Outfits are hidden: the character models keep their own clothes. Chair paint, trails and horns still work.'))}})();
+
+/* ===== SGP-049: build id in anything players send us. The title and pause screens already show it; this adds a one-tap "copy build info" to Credits for bug reports ===== */
+function buildInfo(){return 'Swivel GP v'+BUILD+' | '+(SAVE.opt.gfx?'High':'Low')+' graphics | '+innerWidth+'x'+innerHeight+(window.devicePixelRatio?'@'+window.devicePixelRatio:'')+' | '+(navigator.userAgent||'').slice(0,100)}
+(function(){const _c=SCR.credits;if(!_c)return;SCR.credits=function(s){_c.apply(this,arguments);const info=el('p','note','Build: v'+BUILD);info.id='bld';const b=el('button','btn alt','COPY BUILD INFO FOR A BUG REPORT');
+ b.onclick=()=>{const t=buildInfo();const done=ok=>{b.textContent=ok?'COPIED. PASTE IT INTO YOUR REPORT':'SELECT AND COPY: '+t};try{navigator.clipboard.writeText(t).then(()=>done(1),()=>done(0))}catch(e){done(0)}};s.append(info,b)}})();
+
+/* ===== Phone / small-window layout: toasts that arrive while the results table is open are docked inside the results panel (in the page flow, above the table)
+   instead of floating over it, at widths where they would cover the table or the buttons ===== */
+(function(){const css=document.createElement('style');css.textContent='#rtoasts{display:flex;flex-direction:column;gap:6px;margin:8px 0;pointer-events:none}#rtoasts:empty{display:none}#rtoasts .toast{animation:none;padding:4px 10px;box-shadow:2px 3px 0 var(--ink);max-width:100%}#rtoasts .toast i{font-size:20px}#rtoasts .toast span{display:inline;font-size:11px}#rtoasts .toast b{display:inline;margin-right:6px}#rtoasts .toast div{display:block}';document.head.append(css);
+ function dock(){if(innerWidth>=1100&&innerHeight>=640)return;if(typeof resultsOpen!=='function'||!resultsOpen())return;const rl=$('rl');if(!rl||!rl.parentNode)return;let c=$('rtoasts');if(!c){c=el('div');c.id='rtoasts';c.setAttribute('aria-live','polite');rl.after(c)}const box=$('toasts');if(box)for(const t of [...box.children])c.append(t);while(c.children.length>3)c.firstChild.remove()}
+ const _t=PF.toast;PF.toast=function(){const r=_t.apply(this,arguments);dock();return r};
+ const _s=showResults;showResults=function(){const r=_s.apply(this,arguments);dock();return r};setInterval(dock,400)})();
+
+/* ===== 0.13.0-beta perf: distance culling of static scenery chunks (Batch meshes are baked in world space, so frustum culling alone keeps whole 70 m cells
+   that are almost fully fogged). Chunks whose bounding sphere is entirely beyond R of every camera are hidden. R is a share of the theme's fog end
+   (High .72, Low .55), where the fog already hides ~70% / 50% of the colour, so nothing pops visibly. Only meshes this code hid are restored by it. ===== */
+(function(){if(typeof renderRace!=='function')return;const _rr=renderRace;let L=null,sc=null;
+ function build(){L=[];sc=scene;const kk=new Set();for(const k of karts)if(k.mesh)k.mesh.traverse(o=>kk.add(o));
+  scene.traverse(o=>{if(!o.isMesh||!o.geometry||o.isSkinnedMesh||kk.has(o)||!o.visible||o.userData.noCull)return;let ok=true;for(let q=o;q&&q!==scene;q=q.parent){if(q.position.lengthSq()>1e-9||q.scale.x!==1||q.rotation.y!==0||!q.visible){ok=false;break}}if(!ok)return;
+   if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const s=o.geometry.boundingSphere;if(s&&s.radius<260)L.push({o,x:s.center.x,z:s.center.z,r:s.radius,h:false})})}
+ window.renderRace=function(){try{if(typeof scene!=='undefined'&&scene&&TR&&views.length&&state!=='menu'){if(sc!==scene||!L)build();
+   const fe=(scene.fog&&scene.fog.far)||0;const R=fe?Math.min(fe*(SAVE.opt.gfx?.64:.55),SAVE.opt.gfx?340:260):1e9;
+   for(const c of L){let d=1e9;for(const v of views){const p=v.cam.position;d=Math.min(d,Math.hypot(c.x-p.x,c.z-p.z))}const far=d-c.r>R;if(far&&!c.h&&c.o.visible){c.o.visible=false;c.h=true}else if(!far&&c.h){c.o.visible=true;c.h=false}}}}catch(e){}
+  return _rr.apply(this,arguments)}})();
+/*QA*/{const _lr0=lobbyRefresh;lobbyRefresh=function(){const b=$('lob'),sv=b?[...b.querySelectorAll('input')].map(i=>({l:i.getAttribute('aria-label')||i.placeholder,v:i.value,f:document.activeElement===i,a:i.selectionStart,z:i.selectionEnd})):[];const r=_lr0.apply(this,arguments);/* the 1.5 s rebuild must not eat what the player is typing (room code / name) */
+ if(b&&sv.length)for(const o of sv){const i=[...b.querySelectorAll('input')].find(x=>(x.getAttribute('aria-label')||x.placeholder)===o.l);if(!i)continue;if(o.l==='Room code'||i.value!==o.v&&o.f)i.value=o.v;if(o.f){try{i.focus({preventScroll:true});i.setSelectionRange(o.a,o.z)}catch(e){}}}
+ const rc=b&&[...b.querySelectorAll('input')].find(x=>x.placeholder==='Room code'),jb=rc&&rc.nextElementSibling;if(rc&&!rc.__qaEnter){rc.__qaEnter=1;rc.addEventListener('keydown',e=>{if(e.key==='Enter'&&jb&&jb.click&&!jb.disabled)jb.click()})}return r}}
